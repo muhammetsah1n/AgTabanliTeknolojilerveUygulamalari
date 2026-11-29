@@ -120,6 +120,27 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
 - **Postman:** `Kodlar/tests/postman/DijitalAjanda-Yapilacaklar.postman_collection.json` koleksiyonunu içe aktarın,
   `email` / `sifre` değişkenlerine kayıtlı bir kullanıcı yazın ve Runner ile çalıştırın (giriş, CRUD ve doğrulama testleri).
 
+## Alışkanlık ve Su Takibi
+
+- **Alışkanlıklar** (`/Aliskanliklar`): bu haftanın pazartesi–pazar ızgarası. Kutuya tıklamak günü işaretler ya da
+  işareti kaldırır (gelecek günler işaretlenemez). *Hafta* sütunu `yapılan/hedef` gösterir, hedefe ulaşılınca koyulaşır.
+  Alışkanlık eklemek ve düzenlemek için form sayfa içinde açılır (ad, 1–7 günlük haftalık hedef, 7 renk).
+- **Seri:** bugüne kadar kesintisiz işaretlenen gün sayısı. Bugün henüz işaretlenmediyse seri bozulmaz, dünden sayılır.
+  Seri hücresinin üzerine gelince **en uzun seri** görünür.
+- **Su takibi** (`/SuTakibi`): 1 bardak = 250 ml; günde en fazla 40 bardak. Günlük hedef 1,5 / 2 / 2,5 / 3 litre
+  seçilebilir ve hesaba kaydedilir. Son 7 gün grafiğinde hedefe ulaşılan günler koyu gösterilir;
+  *hedef serisi* hedefe ulaşılan ardışık günleri sayar.
+- Seri hesapları `Services/SeriHesaplayici.cs` içindedir ve veritabanından bağımsız olarak test edilir.
+
+### Birim testleri
+
+```bash
+dotnet test Kodlar/DijitalAjanda.sln
+```
+
+`Kodlar/tests/DijitalAjanda.Tests` (xUnit): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi
+ve su takibindeki yüzde / litre hesapları.
+
 ## Roller
 
 | Rol | Erişim |
@@ -145,14 +166,16 @@ Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata**
 ```text
 ProjeDokümanları/            Proje kuralları ve plan belgesi
 Kodlar/
-├── tests/postman/           Yapılacaklar API'sinin Postman koleksiyonu
+├── tests/
+│   ├── postman/             Yapılacaklar API'sinin Postman koleksiyonu
+│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi)
 └── src/DijitalAjanda.Web/
-    ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, Yonetim; Api/YapilacaklarController
+    ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, SuTakibi, Yonetim; Api/YapilacaklarController
     ├── Data/                DbContext, roller, seed işlemi, migration'lar
-    ├── Models/              Entities (tablolar), ViewModels (Hesap ve Bugun form/sayfa modelleri), Api (istek/yanıt modelleri)
-    ├── Services/            Bugün, madde ve yapılacak servisleri, e-posta, Türkçe Identity mesajları
-    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Shared (layout, header, footer, hata)
-    ├── wwwroot/             site.css/js (tema), bugun.css/js ve kütüphaneler
+    ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun ve Aliskanliklar form/sayfa modelleri), Api (istek/yanıt modelleri)
+    ├── Services/            Bugün, madde, yapılacak, alışkanlık ve su servisleri, seri hesabı, e-posta, Türkçe Identity mesajları
+    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Shared (layout, header, footer, hata)
+    ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js ve kütüphaneler
     └── Program.cs
 ```
 
@@ -164,7 +187,7 @@ Kodlar/
 | 2 | Yağmur Kalyoncu | Entity'ler, PostgreSQL + migration, kayıt/giriş, şifre sıfırlama, roller, hata sayfaları | ✅ |
 | 3 | Yağmur Kalyoncu | Bugün sayfası (gün/hafta/ay; hafta ve ay kutularında ekleme, düzenleme, silme; saat kadranıyla etkinlik ekleme; takvim ve resmi tatiller; yaklaşan etkinlikler), tanıtım sayfası, hesaba kaydedilen tema, responsive düzen | ✅ |
 | 4 | Muhammet Şahin | Yapılacaklar Web API + Swagger, Bugün sayfasının API'ye bağlanması, etkinlik türü / bitiş saati / hatırlatıcı, model doğrulama, Postman testleri | ✅ |
-| 5 | Muhammet Şahin | Alışkanlık ve su takibi | ⏳ |
+| 5 | Muhammet Şahin | Alışkanlık takibi (haftalık ızgara, haftalık hedef, seri ve en uzun seri), su takibi (bardak ekle / geri al, günlük hedef, son 7 gün grafiği, hedef serisi), seri hesabı birim testleri | ✅ |
 | 6 | Muhammet Şahin | Kitaplık, sticker yükleme ve sürükleme | ⏳ |
 | 7 | Şahnur Çöğür | Nager.Date harici API, SSS / Bize ulaşın sayfaları | ⏳ |
 | 8 | Şahnur Çöğür | SignalR anlık güncelleme ve hatırlatıcılar, Admin paneli | ⏳ |
