@@ -22,4 +22,9 @@
     <ProjectReference Include="..\..\src\DijitalAjanda.Web\DijitalAjanda.Web.csproj" />
   </ItemGroup>
 
+  <!-- Görsel deposu testleri ASP.NET Core türlerini (IFormFile, IWebHostEnvironment) kullanır -->
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
 </Project>
