@@ -58,6 +58,8 @@ public class AjandaDbContext : IdentityDbContext<Kullanici>
             e.ToTable("Stickerlar");
             e.HasOne(s => s.Kullanici).WithMany(u => u.Stickerlar)
                 .HasForeignKey(s => s.KullaniciId).OnDelete(DeleteBehavior.Cascade);
+            // Bir sayfanın stickerları bu üç alanla bulunur
+            e.HasIndex(s => new { s.KullaniciId, s.Gorunum, s.Tarih });
         });
 
         builder.Entity<Aliskanlik>(e =>
