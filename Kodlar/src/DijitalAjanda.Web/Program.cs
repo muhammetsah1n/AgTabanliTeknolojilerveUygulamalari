@@ -57,6 +57,9 @@ builder.Services.AddScoped<IMaddeServisi, MaddeServisi>();
 builder.Services.AddScoped<IYapilacakServisi, YapilacakServisi>();
 builder.Services.AddScoped<IAliskanlikServisi, AliskanlikServisi>();
 builder.Services.AddScoped<ISuServisi, SuServisi>();
+builder.Services.AddScoped<IKitapServisi, KitapServisi>();
+builder.Services.AddSingleton<IGorselDeposu, GorselDeposu>();
+builder.Services.AddScoped<IStickerServisi, StickerServisi>();
 
 builder.Services.AddControllersWithViews(options => TurkceDogrulamaMesajlari(options.ModelBindingMessageProvider))
     // Hatalı JSON'da iç hata metni yerine yukarıdaki Türkçe mesajlar gösterilir
@@ -99,6 +102,18 @@ app.UseWhen(
     sayfalar => sayfalar.UseStatusCodePagesWithReExecute("/Home/Error", "?kod={0}"));
 
 app.UseHttpsRedirection();
+
+// Kullanıcıların yüklediği sticker görselleri (wwwroot/uploads). MapStaticAssets yalnızca derleme anında var olan
+// dosyaları sunduğu için bu klasör ayrıca sunulur. "nosniff": tarayıcı dosyayı uzantısından başka bir türde yorumlamaz.
+var yuklemeKlasoru = Path.Combine(app.Environment.WebRootPath, "uploads");
+Directory.CreateDirectory(yuklemeKlasoru);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(yuklemeKlasoru),
+    RequestPath = "/uploads",
+    OnPrepareResponse = context => context.Context.Response.Headers.XContentTypeOptions = "nosniff"
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

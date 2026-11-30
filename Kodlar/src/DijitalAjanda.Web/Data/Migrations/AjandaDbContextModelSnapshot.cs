@@ -393,6 +393,9 @@ namespace DijitalAjanda.Web.Data.Migrations
                         .HasMaxLength(260)
                         .HasColumnType("character varying(260)");
 
+                    b.Property<int>("Gorunum")
+                        .HasColumnType("integer");
+
                     b.Property<double>("KonumX")
                         .HasColumnType("double precision");
 
@@ -408,7 +411,7 @@ namespace DijitalAjanda.Web.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("KullaniciId");
+                    b.HasIndex("KullaniciId", "Gorunum", "Tarih");
 
                     b.ToTable("Stickerlar", (string)null);
                 });

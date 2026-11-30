@@ -27,6 +27,14 @@ public enum MesajKonusu
     Diger = 2
 }
 
+// Stickerın yapıştırıldığı Bugün görünümü; her görünümün kendi stickerları vardır
+public enum StickerGorunumu
+{
+    Gun = 0,
+    Hafta = 1,
+    Ay = 2
+}
+
 public enum Tema
 {
     Sistem = 0,
