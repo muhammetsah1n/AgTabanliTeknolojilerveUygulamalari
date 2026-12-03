@@ -132,14 +132,28 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
   *hedef serisi* hedefe ulaşılan ardışık günleri sayar.
 - Seri hesapları `Services/SeriHesaplayici.cs` içindedir ve veritabanından bağımsız olarak test edilir.
 
+## Kitaplık ve Stickerlar
+
+- **Kitaplık** (`/Kitaplik`, Alışkanlıklar'ın üçüncü sekmesi): okunan kitaplar ve izlenen filmler iki rafta dizilir.
+  Kitap ekle / Film ekle formunda ad, yazar / yönetmen, tür, 0–5 puan ve 7 sırt renginden biri seçilir (**Rafa koy**).
+  Sırtın üzerine gelince ad, yazar ve ★ puan görünür; sırta tıklayınca düzenleme açılır, oradan **Raftan kaldır**.
+- **Stickerlar** (Bugün sayfası; gün, hafta ve ay görünümleri): **sticker yapıştır** kutusuna tıklayıp görsel seçilir; sticker
+  sayfanın istenen yerine sürüklenir (ya da odaklanıp ok tuşlarıyla kaydırılır), konumu kaydedilir; × ile kaldırılır.
+  Her sayfanın kendi stickerları vardır: gün sayfası o güne, hafta sayfası o haftaya, ay sayfası o aya aittir; birbirini etkilemez.
+- **Yükleme güvenliği:** yalnızca PNG, JPEG, GIF ve WebP; en fazla 2 MB; bir sayfaya en fazla 20 sticker. Dosya türü adından ya da
+  tarayıcının bildirdiği türden değil, dosyanın ilk baytlarından anlaşılır (`Services/GorselDogrulayici.cs`); SVG kabul edilmez.
+  Dosyalar rastgele adla `wwwroot/uploads/stickerlar` klasörüne kaydedilir (bu klasör depoya girmez) ve `nosniff` başlığıyla sunulur.
+  Sticker silinince dosyası da silinir; yalnızca bu klasördeki, bu biçimde adlandırılmış dosyalar silinebilir.
+
 ### Birim testleri
 
 ```bash
 dotnet test Kodlar/DijitalAjanda.sln
 ```
 
-`Kodlar/tests/DijitalAjanda.Tests` (xUnit): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi
-ve su takibindeki yüzde / litre hesapları.
+`Kodlar/tests/DijitalAjanda.Tests` (xUnit, 77 test): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi,
+su takibindeki yüzde / litre hesapları; görsel yükleme güvenliği (dosya imzası, boyut sınırı, SVG'nin reddedilmesi,
+rastgele dosya adı, klasör dışındaki dosyaların silinememesi); stickerın hangi gün / hafta / ay sayfasına ait olduğu.
 
 ## Roller
 
@@ -159,6 +173,8 @@ Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata**
 | Notlar, Gorevler, Etkinlikler | Bugün sayfasının not (–), yapılacak (• / ×) ve etkinlik (○) maddeleri; etkinliklerde tür (7 hazır tür ya da kullanıcının kendi türü), bitiş saati ve hatırlatıcı (kaç × dakika / saat / gün / hafta) |
 | Aliskanliklar | 1–N: AliskanlikKayitlari (aynı gün tek kayıt) |
 | SuKayitlari | Kullanıcı başına günde tek kayıt |
+| Kitaplar | Kitap ve filmler (tür, 0–5 puan, sırt rengi) |
+| Stickerlar | Bugün sayfasındaki stickerlar: görünüm (gün / hafta / ay) ve sayfanın tarihi, görsel yolu, konum (X yüzde, Y piksel) |
 | SikcaSorulanSorular, IletisimMesajlari | Yönetici panelinden yönetilir |
 
 ## Klasör Yapısı
@@ -168,14 +184,14 @@ ProjeDokümanları/            Proje kuralları ve plan belgesi
 Kodlar/
 ├── tests/
 │   ├── postman/             Yapılacaklar API'sinin Postman koleksiyonu
-│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi)
+│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi, görsel yükleme güvenliği)
 └── src/DijitalAjanda.Web/
-    ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, SuTakibi, Yonetim; Api/YapilacaklarController
+    ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, SuTakibi, Kitaplik, Stickerlar, Yonetim; Api/YapilacaklarController
     ├── Data/                DbContext, roller, seed işlemi, migration'lar
-    ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun ve Aliskanliklar form/sayfa modelleri), Api (istek/yanıt modelleri)
-    ├── Services/            Bugün, madde, yapılacak, alışkanlık ve su servisleri, seri hesabı, e-posta, Türkçe Identity mesajları
-    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Shared (layout, header, footer, hata)
-    ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js ve kütüphaneler
+    ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun, Aliskanliklar ve Kitaplik form/sayfa modelleri), Api (istek/yanıt modelleri)
+    ├── Services/            Bugün, madde, yapılacak, alışkanlık, su, kitap ve sticker servisleri, seri hesabı, görsel doğrulama ve deposu, e-posta, Türkçe Identity mesajları
+    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Kitaplik, Shared (layout, header, footer, hata)
+    ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js, kitaplik.css, stickerlar.css/js, uploads/ (yüklenen görseller) ve kütüphaneler
     └── Program.cs
 ```
 
@@ -188,7 +204,7 @@ Kodlar/
 | 3 | Yağmur Kalyoncu | Bugün sayfası (gün/hafta/ay; hafta ve ay kutularında ekleme, düzenleme, silme; saat kadranıyla etkinlik ekleme; takvim ve resmi tatiller; yaklaşan etkinlikler), tanıtım sayfası, hesaba kaydedilen tema, responsive düzen | ✅ |
 | 4 | Muhammet Şahin | Yapılacaklar Web API + Swagger, Bugün sayfasının API'ye bağlanması, etkinlik türü / bitiş saati / hatırlatıcı, model doğrulama, Postman testleri | ✅ |
 | 5 | Muhammet Şahin | Alışkanlık takibi (haftalık ızgara, haftalık hedef, seri ve en uzun seri), su takibi (bardak ekle / geri al, günlük hedef, son 7 gün grafiği, hedef serisi), seri hesabı birim testleri | ✅ |
-| 6 | Muhammet Şahin | Kitaplık, sticker yükleme ve sürükleme | ⏳ |
+| 6 | Muhammet Şahin | Kitaplık (kitap/film ekleme, düzenleme, raftan kaldırma, puan, sırt rengi, raf görünümü), Bugün sayfasına (gün, hafta, ay) sticker yükleme ve sürükleme, dosya yükleme güvenliği ve testleri | ✅ |
 | 7 | Şahnur Çöğür | Nager.Date harici API, SSS / Bize ulaşın sayfaları | ⏳ |
 | 8 | Şahnur Çöğür | SignalR anlık güncelleme ve hatırlatıcılar, Admin paneli | ⏳ |
 | 9 | Şahnur Çöğür | Testler, Docker ile yayına alma, dokümantasyon | ⏳ |
