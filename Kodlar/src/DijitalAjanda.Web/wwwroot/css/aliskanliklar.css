@@ -82,7 +82,9 @@
     background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 16px;
     margin-bottom: 24px; overflow: hidden;
 }
-.al-tablo-kaydir { overflow-x: auto; }
+/* position: relative, tablodaki ekran okuyucu metinlerinin (visually-hidden, position: absolute) kaydırma kutusunun
+   dışına çıkıp telefonda sayfayı yana genişletmesini önler */
+.al-tablo-kaydir { position: relative; overflow-x: auto; }
 /* Sütun genişlikleri sabittir: içerik (ör. satır düzenlenirken açılan kutular) sütunları kaydıramaz.
    Gün sütunları kalan genişliği eşit paylaşır. */
 .al-tablo { width: 100%; min-width: 960px; table-layout: fixed; border-collapse: collapse; font-size: 15px; }

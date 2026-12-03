@@ -1,0 +1,42 @@
+@model BugunViewModel
+@using System.Globalization
+@{
+    var tarih = TurkceTarih.Iso(Model.Odak);
+    var gorunum = Model.Gorunum.ToString();
+
+    // X yüzde, Y piksel; CSS'te ondalık ayırıcı nokta olmalı. Sticker sayfanın sağından taşmasın diye left en fazla "100% - 120px"
+    string Konum(StickerOge s) =>
+        $"left: min({s.X.ToString("0.##", CultureInfo.InvariantCulture)}%, calc(100% - 120px)); " +
+        $"top: {s.Y.ToString("0", CultureInfo.InvariantCulture)}px;";
+}
+
+@* Gün, hafta ve ay görünümlerinin her birinin kendi stickerları vardır.
+   Görsel seçilince sayfa yenilenmeden yüklenir (stickerlar.js). JavaScript kapalıysa form "Yapıştır" düğmesiyle gönderilir. *@
+<div class="sticker-seridi">
+    <form asp-controller="Stickerlar" asp-action="Ekle" method="post" enctype="multipart/form-data" class="sticker-yukle-form"
+          data-sticker-yukle data-tasi="@Url.Action("Tasi", "Stickerlar")" data-sil="@Url.Action("Sil", "Stickerlar")">
+        <input type="hidden" name="tarih" value="@tarih" />
+        <input type="hidden" name="gorunum" value="@gorunum" />
+        <label class="sticker-yukle" title="Tıkla: görsel seç">
+            <i class="bi bi-image" aria-hidden="true"></i>
+            <span class="el">sticker yapıştır</span>
+            <small>tıkla · PNG, JPEG, GIF, WebP · en fazla 2 MB</small>
+            <input type="file" name="gorsel" accept="image/png,image/jpeg,image/gif,image/webp" aria-label="Sticker görseli seç" />
+        </label>
+        <noscript><button type="submit" class="btn btn-cizgili btn-sm">Yapıştır</button></noscript>
+    </form>
+</div>
+
+@for (var i = 0; i < Model.Stickerlar.Count; i++)
+{
+    var sticker = Model.Stickerlar[i];
+    <div class="sticker @(i % 2 == 0 ? "sag" : "sol")" style="@Konum(sticker)" data-sticker="@sticker.Id" tabindex="0"
+         title="Sürükleyip istediğin yere taşı" aria-label="Sticker. Sürükleyerek ya da ok tuşlarıyla taşıyabilirsin.">
+        <img src="@sticker.Src" alt="" draggable="false" />
+        <form asp-controller="Stickerlar" asp-action="Sil" asp-route-id="@sticker.Id" method="post" class="sticker-sil-form">
+            <input type="hidden" name="tarih" value="@tarih" />
+            <input type="hidden" name="gorunum" value="@gorunum" />
+            <button type="submit" class="sticker-sil" aria-label="Stickerı kaldır"><i class="bi bi-x-lg"></i></button>
+        </form>
+    </div>
+}

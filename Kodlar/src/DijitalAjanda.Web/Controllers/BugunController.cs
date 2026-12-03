@@ -13,14 +13,16 @@ public class BugunController : Controller
     private readonly IBugunServisi _bugunServisi;
     private readonly IMaddeServisi _maddeServisi;
     private readonly IYapilacakServisi _yapilacakServisi;
+    private readonly IStickerServisi _stickerServisi;
     private readonly UserManager<Kullanici> _kullaniciYonetici;
 
     public BugunController(IBugunServisi bugunServisi, IMaddeServisi maddeServisi, IYapilacakServisi yapilacakServisi,
-        UserManager<Kullanici> kullaniciYonetici)
+        IStickerServisi stickerServisi, UserManager<Kullanici> kullaniciYonetici)
     {
         _bugunServisi = bugunServisi;
         _maddeServisi = maddeServisi;
         _yapilacakServisi = yapilacakServisi;
+        _stickerServisi = stickerServisi;
         _kullaniciYonetici = kullaniciYonetici;
     }
 
@@ -34,6 +36,7 @@ public class BugunController : Controller
     {
         var odak = tarih ?? DateOnly.FromDateTime(DateTime.Now);
         var model = await _bugunServisi.SayfaGetirAsync(KullaniciId, gorunum, odak);
+        model.Stickerlar = await _stickerServisi.ListeleAsync(KullaniciId, model.Gorunum, model.Odak);
         return View(model);
     }
 

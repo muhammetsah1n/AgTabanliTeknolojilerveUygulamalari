@@ -78,6 +78,9 @@ public class BugunViewModel
 
     // Gün görünümü
     public List<MaddeOge> Notlar { get; set; } = new();
+
+    // Bu görünümün (gün, hafta ya da ay) sayfasına yapıştırılmış stickerlar
+    public List<StickerOge> Stickerlar { get; set; } = new();
     public List<MaddeOge> Yapilacaklar { get; set; } = new();
     public List<MaddeOge> Etkinlikler { get; set; } = new();
     public int TamamlanmaYuzdesi { get; set; }

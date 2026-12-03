@@ -29,6 +29,7 @@
 
 @section Stiller {
     <link rel="stylesheet" href="~/css/bugun.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/stickerlar.css" asp-append-version="true" />
 }
 
 <section class="container bugun-sayfa" data-gorunum="@Model.Gorunum" data-odak="@TurkceTarih.Iso(Model.Odak)"
@@ -72,6 +73,7 @@
                     <partial name="_GunGorunumu" />
                     break;
             }
+            <partial name="_Stickerlar" />
         </div>
 
         <aside class="bugun-yan">
@@ -83,4 +85,5 @@
 
 @section Scripts {
     <script src="~/js/bugun.js" asp-append-version="true"></script>
+    <script src="~/js/stickerlar.js" asp-append-version="true"></script>
 }
