@@ -1,9 +1,10 @@
 @{
     var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
 
-    // Su takibi, Alışkanlıklar sayfasının bir sekmesidir
+    // Su takibi ve Kitaplık, Alışkanlıklar sayfasının sekmeleridir
+    string[] aliskanlikSekmeleri = { "Aliskanliklar", "SuTakibi", "Kitaplik" };
     string AktifMi(string controller) =>
-        aktifController == controller || (controller == "Aliskanliklar" && aktifController == "SuTakibi") ? "active" : "";
+        aktifController == controller || (controller == "Aliskanliklar" && aliskanlikSekmeleri.Contains(aktifController)) ? "active" : "";
 
     var girisYapti = User.Identity?.IsAuthenticated == true;
     var adminMi = User.IsInRole(Roller.Admin);

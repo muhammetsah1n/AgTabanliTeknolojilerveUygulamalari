@@ -1,0 +1,50 @@
+@model KitaplikViewModel
+@using DijitalAjanda.Web.Models.Entities
+@{
+    ViewData["Title"] = "Kitaplık";
+    var mesaj = TempData["KitaplikMesaj"] as string;
+
+    var raflar = new[]
+    {
+        (Baslik: "Kitaplarım", Ogeler: Model.Kitaplar),
+        (Baslik: "Filmlerim", Ogeler: Model.Filmler)
+    };
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/kitaplik.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa">
+    <div class="al-baslik-satiri">
+        <h1 class="el al-baslik">Alışkanlıklar</h1>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-ana" asp-action="Ekle" asp-route-tur="@KitapTuru.Kitap"><i class="bi bi-book"></i>Kitap ekle</a>
+            <a class="btn btn-cizgili" asp-action="Ekle" asp-route-tur="@KitapTuru.Film"><i class="bi bi-film"></i>Film ekle</a>
+        </div>
+    </div>
+
+    <partial name="~/Views/Aliskanliklar/_Sekmeler.cshtml" model="@("Kitaplik")" />
+
+    <div class="al-uyari" role="status" hidden="@(mesaj is null)">@mesaj</div>
+
+    @foreach (var raf in raflar)
+    {
+        <section class="raf-bolumu" aria-label="@raf.Baslik">
+            <h2 class="el raf-baslik">@raf.Baslik <small>(@raf.Ogeler.Count)</small></h2>
+            <div class="raf">
+                @for (var i = 0; i < raf.Ogeler.Count; i++)
+                {
+                    var oge = raf.Ogeler[i];
+                    @* Kitap sırtları sırasına göre üç farklı boyda; filmler kutu biçiminde *@
+                    var bicim = oge.Tur == KitapTuru.Film ? "film" : "boy-" + (i % 3);
+                    <a class="kitap-sirti @bicim @oge.RenkSinifi" asp-action="Duzenle" asp-route-id="@oge.Id"
+                       title="@oge.Ipucu" aria-label="@oge.Ipucu – düzenle">
+                        <span>@oge.Baslik</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+</section>
