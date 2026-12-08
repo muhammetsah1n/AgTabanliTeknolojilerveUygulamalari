@@ -1,4 +1,5 @@
 using DijitalAjanda.Web.Data;
+using DijitalAjanda.Web.Models.Api;
 using DijitalAjanda.Web.Models.Entities;
 using DijitalAjanda.Web.Services;
 using Microsoft.AspNetCore.Identity;
@@ -60,6 +61,17 @@ builder.Services.AddScoped<ISuServisi, SuServisi>();
 builder.Services.AddScoped<IKitapServisi, KitapServisi>();
 builder.Services.AddSingleton<IGorselDeposu, GorselDeposu>();
 builder.Services.AddScoped<IStickerServisi, StickerServisi>();
+
+// Resmi tatiller: Nager.Date harici API'si (yıllık liste önbellekte tutulur)
+builder.Services.AddMemoryCache();
+builder.Services.Configure<NagerDateAyarlari>(builder.Configuration.GetSection("NagerDate"));
+builder.Services.AddHttpClient<ITatilServisi, NagerTatilServisi>((sp, istemci) =>
+{
+    var ayarlar = sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<NagerDateAyarlari>>().Value;
+    istemci.BaseAddress = new Uri(ayarlar.AdresTabani);
+    // API yavaşsa Bugün sayfası beklemez; yedek tatil listesi gösterilir
+    istemci.Timeout = TimeSpan.FromSeconds(ayarlar.ZamanAsimiSaniye);
+});
 
 builder.Services.AddControllersWithViews(options => TurkceDogrulamaMesajlari(options.ModelBindingMessageProvider))
     // Hatalı JSON'da iç hata metni yerine yukarıdaki Türkçe mesajlar gösterilir
