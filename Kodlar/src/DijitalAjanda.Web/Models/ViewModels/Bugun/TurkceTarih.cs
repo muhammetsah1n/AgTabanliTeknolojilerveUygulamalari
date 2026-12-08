@@ -19,8 +19,9 @@ public static class TurkceTarih
     // Takvim başlıklarında kullanılan iki harfli gün adları
     public static readonly string[] TakvimGunleri = { "Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz" };
 
-    // Sabit tarihli resmi tatiller; dini bayramlar 7. haftada Nager.Date API'sinden gelecek
-    private static readonly Dictionary<(int Ay, int Gun), string> SabitTatiller = new()
+    // Sabit tarihli resmi tatiller. Tatiller Nager.Date API'sinden gelir (Services/NagerTatilServisi.cs);
+    // bu liste yalnızca API'ye ulaşılamadığında yedek olarak kullanılır (dini bayramlar her yıl değiştiği için yoktur).
+    private static readonly Dictionary<(int Ay, int Gun), string> SabitTatilListesi = new()
     {
         [(1, 1)] = "Yılbaşı",
         [(4, 23)] = "Ulusal Egemenlik ve Çocuk Bayramı",
@@ -37,8 +38,8 @@ public static class TurkceTarih
 
     public static string GunAdi(DateOnly tarih) => Gunler[GunSirasi(tarih)];
 
-    public static string? Tatil(DateOnly tarih) =>
-        SabitTatiller.TryGetValue((tarih.Month, tarih.Day), out var ad) ? ad : null;
+    public static IReadOnlyDictionary<DateOnly, string> SabitTatiller(int yil) =>
+        SabitTatilListesi.ToDictionary(t => new DateOnly(yil, t.Key.Ay, t.Key.Gun), t => t.Value);
 
     // 1 Kasım 2026, Pazar
     public static string UzunTarih(DateOnly tarih) =>

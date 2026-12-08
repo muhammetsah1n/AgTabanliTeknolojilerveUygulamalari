@@ -11,10 +11,12 @@ public class BugunServisi : IBugunServisi
     private const int YaklasanEtkinlikSayisi = 4;
 
     private readonly AjandaDbContext _db;
+    private readonly ITatilServisi _tatilServisi;
 
-    public BugunServisi(AjandaDbContext db)
+    public BugunServisi(AjandaDbContext db, ITatilServisi tatilServisi)
     {
         _db = db;
+        _tatilServisi = tatilServisi;
     }
 
     public async Task<BugunViewModel> SayfaGetirAsync(string kullaniciId, Gorunum gorunum, DateOnly odak)
@@ -52,7 +54,8 @@ public class BugunServisi : IBugunServisi
 
         if (gorunum != Gorunum.Gun)
         {
-            model.Hucreler = HucreleriOlustur(ilkGun, sonGun, odak, bugun, gunlere);
+            var tatiller = await _tatilServisi.TatilleriGetirAsync(ilkGun, sonGun);
+            model.Hucreler = HucreleriOlustur(ilkGun, sonGun, odak, bugun, gunlere, tatiller);
         }
 
         (model.GezintiBasligi, model.Onceki, model.Sonraki) = gorunum switch
@@ -85,13 +88,11 @@ public class BugunServisi : IBugunServisi
                 .ToList()
         };
 
-        for (var gun = ilkGun; gun <= sonGun; gun = gun.AddDays(1))
-        {
-            if (TurkceTarih.Tatil(gun) is string tatil)
-            {
-                takvim.Tatiller.Add(new TatilGunu { Tarih = TurkceTarih.Iso(gun), Ad = tatil });
-            }
-        }
+        var tatiller = await _tatilServisi.TatilleriGetirAsync(ilkGun, sonGun);
+        takvim.Tatiller = tatiller
+            .OrderBy(t => t.Key)
+            .Select(t => new TatilGunu { Tarih = TurkceTarih.Iso(t.Key), Ad = t.Value })
+            .ToList();
 
         return takvim;
     }
@@ -180,7 +181,8 @@ public class BugunServisi : IBugunServisi
     };
 
     private static List<TakvimHucresi> HucreleriOlustur(
-        DateOnly ilk, DateOnly son, DateOnly odak, DateOnly bugun, ILookup<DateOnly, MaddeOge> gunlere)
+        DateOnly ilk, DateOnly son, DateOnly odak, DateOnly bugun, ILookup<DateOnly, MaddeOge> gunlere,
+        IReadOnlyDictionary<DateOnly, string> tatiller)
     {
         var hucreler = new List<TakvimHucresi>();
         for (var gun = ilk; gun <= son; gun = gun.AddDays(1))
@@ -190,7 +192,7 @@ public class BugunServisi : IBugunServisi
                 Tarih = gun,
                 BuAyMi = gun.Month == odak.Month,
                 BugunMu = gun == bugun,
-                Tatil = TurkceTarih.Tatil(gun),
+                Tatil = tatiller.GetValueOrDefault(gun),
                 // Önce etkinlikler (saat sırasıyla), sonra yapılacaklar, en son boş olmayan notlar
                 Maddeler = gunlere[gun]
                     .Where(m => m.Tur != MaddeTuru.Not || !string.IsNullOrWhiteSpace(m.Metin))
