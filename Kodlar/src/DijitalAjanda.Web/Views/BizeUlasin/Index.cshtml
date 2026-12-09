@@ -1,0 +1,76 @@
+@model IletisimFormu
+@{
+    ViewData["Title"] = "Bize Ulaşın";
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/destek.css" asp-append-version="true" />
+}
+
+<section class="form-bolumu">
+    <div class="form-kart iletisim-kart">
+        <div class="form-ikon"><i class="bi bi-envelope"></i></div>
+        <h1 class="form-baslik">Bize ulaşın</h1>
+        <p class="form-alt">
+            Önerini, bulduğun bir hatayı ya da sormak istediğini yaz. Önce
+            <a asp-controller="Sss" asp-action="Index">sıkça sorulan sorulara</a> göz atmak isteyebilirsin.
+        </p>
+
+        <form asp-action="Index" method="post" class="form-alanlar" novalidate>
+            <div asp-validation-summary="ModelOnly" class="form-uyari"></div>
+
+            <div class="ikili">
+                <div class="alan">
+                    <label asp-for="AdSoyad"></label>
+                    <input asp-for="AdSoyad" class="girdi" autocomplete="name" placeholder="Adın ve soyadın" />
+                    <span asp-validation-for="AdSoyad" role="alert"></span>
+                </div>
+                <div class="alan">
+                    <label asp-for="Email"></label>
+                    <input asp-for="Email" class="girdi" autocomplete="email" placeholder="ornek@mail.com" />
+                    <span asp-validation-for="Email" role="alert"></span>
+                </div>
+            </div>
+
+            <fieldset class="alan">
+                <legend>Konu</legend>
+                <div class="konu-secici">
+                    @foreach (var (konu, ad, ikon) in IletisimFormu.Konular)
+                    {
+                        var kimlik = $"konu-{konu}";
+                        <input type="radio" asp-for="Konu" value="@konu" id="@kimlik" />
+                        <label for="@kimlik"><i class="bi @ikon" aria-hidden="true"></i>@ad</label>
+                    }
+                </div>
+                <span asp-validation-for="Konu" role="alert"></span>
+            </fieldset>
+
+            <div class="alan">
+                <label asp-for="Mesaj"></label>
+                <textarea asp-for="Mesaj" class="girdi girdi-metin" rows="6" maxlength="@IletisimFormu.MesajEnFazla"
+                          placeholder="Mesajını buraya yaz…" data-karakter-sayaci></textarea>
+                <div class="mesaj-alti">
+                    <span asp-validation-for="Mesaj" role="alert"></span>
+                    <small class="karakter-sayaci" data-karakter-gosterge aria-live="polite">
+                        @Model.Mesaj.Length / @IletisimFormu.MesajEnFazla
+                    </small>
+                </div>
+            </div>
+
+            @* Bot tuzağı: ekranda ve ekran okuyucularda görünmez; dolu gelirse mesaj kaydedilmez *@
+            <div class="tuzak-alan" aria-hidden="true">
+                <label asp-for="WebSitesi">Web sitesi (boş bırakın)</label>
+                <input asp-for="WebSitesi" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <button type="submit" class="btn btn-ana btn-blok">
+                <i class="bi bi-send me-1"></i>Gönder
+            </button>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/destek.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,62 @@
+@model List<DijitalAjanda.Web.Models.Entities.SikcaSorulanSoru>
+@{
+    ViewData["Title"] = "Sıkça Sorulan Sorular";
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/destek.css" asp-append-version="true" />
+}
+
+<section class="container destek-bolumu">
+    <div class="destek-sayfa mx-auto">
+        <span class="etiket"><i class="bi bi-question-circle me-1"></i>Destek</span>
+        <h1 class="sayfa-baslik mt-3">Sıkça Sorulan Sorular</h1>
+        <p class="destek-alt">Dijital Ajanda hakkında en çok merak edilenler. Aradığını bulamazsan bize yaz.</p>
+
+        @if (Model.Count == 0)
+        {
+            <div class="sss-bos">
+                <i class="bi bi-inbox"></i>
+                <p>Henüz soru eklenmedi.</p>
+            </div>
+        }
+        else
+        {
+            <div class="sss-arama">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input type="search" class="girdi" placeholder="Sorularda ara…" aria-label="Sorularda ara"
+                       autocomplete="off" data-sss-arama />
+            </div>
+
+            <div class="sss-liste" data-sss-liste>
+                @foreach (var soru in Model)
+                {
+                    <details class="sss-oge" data-sss-oge>
+                        <summary>
+                            <span>@soru.Soru</span>
+                            <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        </summary>
+                        <p>@soru.Cevap</p>
+                    </details>
+                }
+            </div>
+
+            <p class="sss-sonuc-yok" data-sss-sonuc-yok hidden>
+                Aramana uyan bir soru bulunamadı.
+            </p>
+        }
+
+        <div class="sss-iletisim">
+            <div class="form-ikon"><i class="bi bi-envelope-paper"></i></div>
+            <div>
+                <h2>Sorunun cevabı burada yok mu?</h2>
+                <p>Önerini, bulduğun bir hatayı ya da merak ettiğini bize yaz; mesajın ekibe ulaşsın.</p>
+            </div>
+            <a class="btn btn-ana" asp-controller="BizeUlasin" asp-action="Index">Bize ulaşın</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/js/destek.js" asp-append-version="true"></script>
+}

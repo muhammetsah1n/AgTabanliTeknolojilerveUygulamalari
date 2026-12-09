@@ -1,17 +1,22 @@
 @model ErrorViewModel
 @{
-    ViewData["Title"] = Model.BulunamadiMi ? "Sayfa bulunamadı" : "Hata";
+    ViewData["Title"] = Model.BulunamadiMi ? "Sayfa bulunamadı" : Model.CokFazlaIstekMi ? "Biraz bekle" : "Hata";
 }
 
 <section class="durum-bolumu">
     <div class="durum-kart">
         <div class="form-ikon">
-            <i class="bi @(Model.BulunamadiMi ? "bi-signpost-split" : "bi-exclamation-triangle")"></i>
+            <i class="bi @(Model.BulunamadiMi ? "bi-signpost-split" : Model.CokFazlaIstekMi ? "bi-hourglass-split" : "bi-exclamation-triangle")"></i>
         </div>
         @if (Model.BulunamadiMi)
         {
             <h1 class="form-baslik">Sayfa bulunamadı</h1>
             <p>Aradığın sayfa taşınmış ya da hiç var olmamış olabilir.</p>
+        }
+        else if (Model.CokFazlaIstekMi)
+        {
+            <h1 class="form-baslik">Biraz bekle</h1>
+            <p>Kısa sürede çok fazla mesaj gönderildi. Birkaç dakika sonra tekrar deneyebilirsin.</p>
         }
         else
         {
