@@ -10,4 +10,7 @@ public class ErrorViewModel
     public int? DurumKodu { get; set; }
 
     public bool BulunamadiMi => DurumKodu == 404;
+
+    // Hız sınırı aşıldı (ör. Bize ulaşın formundan kısa sürede çok fazla mesaj)
+    public bool CokFazlaIstekMi => DurumKodu == 429;
 }
