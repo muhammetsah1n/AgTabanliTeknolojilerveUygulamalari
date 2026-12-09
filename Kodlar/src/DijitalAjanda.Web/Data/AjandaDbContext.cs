@@ -96,7 +96,11 @@ public class AjandaDbContext : IdentityDbContext<Kullanici>
             e.ToTable(t => t.HasCheckConstraint("CK_Kitaplar_Puan", "\"Puan\" BETWEEN 0 AND 5"));
         });
 
-        builder.Entity<SikcaSorulanSoru>().ToTable("SikcaSorulanSorular");
+        builder.Entity<SikcaSorulanSoru>(e =>
+        {
+            e.ToTable("SikcaSorulanSorular");
+            e.HasData(SssVarsayilanlari.Sorular);
+        });
         builder.Entity<IletisimMesaji>().ToTable("IletisimMesajlari");
     }
 }

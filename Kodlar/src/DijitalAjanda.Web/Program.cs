@@ -1,3 +1,4 @@
+using System.Threading.RateLimiting;
 using DijitalAjanda.Web.Data;
 using DijitalAjanda.Web.Models.Api;
 using DijitalAjanda.Web.Models.Entities;
@@ -61,6 +62,7 @@ builder.Services.AddScoped<ISuServisi, SuServisi>();
 builder.Services.AddScoped<IKitapServisi, KitapServisi>();
 builder.Services.AddSingleton<IGorselDeposu, GorselDeposu>();
 builder.Services.AddScoped<IStickerServisi, StickerServisi>();
+builder.Services.AddScoped<IDestekServisi, DestekServisi>();
 
 // Resmi tatiller: Nager.Date harici API'si (yıllık liste önbellekte tutulur)
 builder.Services.AddMemoryCache();
@@ -71,6 +73,20 @@ builder.Services.AddHttpClient<ITatilServisi, NagerTatilServisi>((sp, istemci) =
     istemci.BaseAddress = new Uri(ayarlar.AdresTabani);
     // API yavaşsa Bugün sayfası beklemez; yedek tatil listesi gösterilir
     istemci.Timeout = TimeSpan.FromSeconds(ayarlar.ZamanAsimiSaniye);
+});
+
+// Bize ulaşın formu: aynı IP adresinden 10 dakikada en fazla 5 mesaj (fazlası 429 sayfasına düşer)
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(HizSinirlari.Iletisim, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+        _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 5,
+            Window = TimeSpan.FromMinutes(10),
+            QueueLimit = 0
+        }));
 });
 
 builder.Services.AddControllersWithViews(options => TurkceDogrulamaMesajlari(options.ModelBindingMessageProvider))
@@ -127,6 +143,8 @@ app.UseStaticFiles(new StaticFileOptions
 });
 
 app.UseRouting();
+
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

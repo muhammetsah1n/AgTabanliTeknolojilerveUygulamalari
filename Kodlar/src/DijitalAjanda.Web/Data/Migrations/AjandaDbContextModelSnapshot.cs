@@ -378,6 +378,78 @@ namespace DijitalAjanda.Web.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SikcaSorulanSorular", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Cevap = "Notlarını, yapılacaklarını, etkinliklerini, alışkanlıklarını, su takibini ve okuduğun kitapları tek yerde tuttuğun, kâğıt ajanda (bullet journal) görünümlü bir web uygulamasıdır. Ankara Üniversitesi BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları dersi için geliştirilen bir dönem projesidir.",
+                            Sira = 1,
+                            Soru = "Dijital Ajanda nedir?"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Cevap = "Hayır. Kayıt Ol sayfasından ad soyad, e-posta ve en az 6 karakterli bir şifreyle ücretsiz hesap açabilirsin.",
+                            Sira = 2,
+                            Soru = "Hesap açmak ücretli mi?"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Cevap = "Giriş sayfasındaki \"Şifremi unuttum\" bağlantısına tıkla ve hesabına bağlı e-posta adresini yaz. E-postana gelen 6 haneli kodu girip yeni şifreni belirleyebilirsin.",
+                            Sira = 3,
+                            Soru = "Şifremi unuttum, ne yapmalıyım?"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Cevap = "Not (–), yapılacak (•, bitince ×) ve etkinlik (○) ekleyebilirsin. Etkinliklere tür, başlangıç ve bitiş saati ve hatırlatıcı verilebilir. Aynı maddeleri gün, hafta ve ay görünümlerinde görür, hafta ve ay kutularından da düzenleyebilirsin.",
+                            Sira = 4,
+                            Soru = "Bugün sayfasına neler ekleyebilirim?"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Cevap = "Resmi tatiller, Ramazan ve Kurban Bayramı dahil, Nager.Date adlı açık tatil servisinden alınır ve takvimde, hafta ve ay görünümlerinde işaretlenir. Servise ulaşılamadığı anlarda yalnızca sabit tarihli tatiller gösterilir.",
+                            Sira = 5,
+                            Soru = "Resmi tatiller takvimde nereden geliyor?"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Cevap = "Seri, bugüne kadar kesintisiz işaretlediğin gün sayısıdır. Bugünü henüz işaretlemediysen serin bozulmaz, dünden sayılır; ama bir günü boş bırakırsan seri yeniden başlar. En uzun serini, seri hücresinin üzerine gelerek görebilirsin.",
+                            Sira = 6,
+                            Soru = "Alışkanlık serim neden sıfırlandı?"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Cevap = "PNG, JPEG, GIF ve WebP görselleri yükleyebilirsin. Bir görsel en fazla 2 MB olabilir ve bir sayfaya en fazla 20 sticker yapıştırılabilir. Güvenlik nedeniyle SVG dosyaları kabul edilmez.",
+                            Sira = 7,
+                            Soru = "Sticker olarak hangi görselleri yükleyebilirim?"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Cevap = "Evet. Giriş yaptıysan seçtiğin tema hesabına kaydedilir ve başka bir cihazdan girdiğinde de aynı tema açılır. Giriş yapmadıysan tercih yalnızca bu tarayıcıda hatırlanır.",
+                            Sira = 8,
+                            Soru = "Açık / koyu tema tercihim kaydediliyor mu?"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Cevap = "Notların, yapılacakların, etkinliklerin ve diğer kayıtların yalnızca sana gösterilir. Yönetici rolündeki kullanıcılar içeriklerini değil, yalnızca hesap bilgilerini görebilir.",
+                            Sira = 9,
+                            Soru = "Kayıtlarımı kimler görebilir?"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Cevap = "Bize Ulaşın sayfasındaki formu doldurman yeterli. Konu olarak \"Hata bildirimi\" ya da \"Öneri\" seçersen mesajın doğru yere daha hızlı ulaşır.",
+                            Sira = 10,
+                            Soru = "Bir hata buldum ya da bir önerim var, nasıl iletebilirim?"
+                        });
                 });
 
             modelBuilder.Entity("DijitalAjanda.Web.Models.Entities.Sticker", b =>
