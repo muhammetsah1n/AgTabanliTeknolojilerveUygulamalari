@@ -63,6 +63,11 @@ builder.Services.AddScoped<IKitapServisi, KitapServisi>();
 builder.Services.AddSingleton<IGorselDeposu, GorselDeposu>();
 builder.Services.AddScoped<IStickerServisi, StickerServisi>();
 builder.Services.AddScoped<IDestekServisi, DestekServisi>();
+builder.Services.AddScoped<IYonetimServisi, YonetimServisi>();
+
+// Açık oturumlar hesabı dakikada bir yeniden doğrular (varsayılan 30 dakika): yönetici bir kullanıcıyı
+// pasifleştirince oturumu kapanır, rolünü değiştirince oturum yeni rolü alır
+builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
 
 // Resmi tatiller: Nager.Date harici API'si (yıllık liste önbellekte tutulur)
 builder.Services.AddMemoryCache();
