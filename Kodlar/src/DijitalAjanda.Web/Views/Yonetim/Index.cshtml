@@ -1,0 +1,52 @@
+@model YonetimOzeti
+@{
+    ViewData["Title"] = "Yönetici paneli";
+
+    // Kartlar tasarımdaki sırayla; Adres doluysa kart ilgili sekmeye götürür
+    var kartlar = new[]
+    {
+        (Sayi: Model.KullaniciSayisi, Ad: "Kullanıcı", Alt: $"{Model.AktifKullaniciSayisi} aktif", Ikon: "bi-people", Renk: "renk-is",
+            Adres: Url.Action("Kullanicilar"), Canli: false),
+        (Sayi: Model.GorevSayisi, Ad: "Görev", Alt: "tüm kullanıcılar", Ikon: "bi-layout-three-columns", Renk: "renk-saglik",
+            Adres: (string?)null, Canli: false),
+        (Sayi: Model.EtkinlikSayisi, Ad: "Etkinlik", Alt: "tüm kullanıcılar", Ikon: "bi-calendar3", Renk: "renk-turuncu",
+            Adres: null, Canli: false),
+        (Sayi: Model.NotSayisi, Ad: "Not", Alt: "tüm kullanıcılar", Ikon: "bi-file-text", Renk: "renk-kisisel",
+            Adres: null, Canli: false),
+        (Sayi: Model.AliskanlikSayisi, Ad: "Alışkanlık", Alt: "tüm kullanıcılar", Ikon: "bi-graph-up-arrow", Renk: "renk-sosyal",
+            Adres: null, Canli: false),
+        (Sayi: Model.OkunmamisMesajSayisi, Ad: "Okunmamış mesaj", Alt: "iletişim formu", Ikon: "bi-envelope", Renk: "renk-acil",
+            Adres: Url.Action("Mesajlar", new { filtre = MesajFiltresi.Okunmamis }), Canli: true)
+    };
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa yn-sayfa">
+    <partial name="_YonetimUst" model="@("Index")" />
+
+    <div class="yn-kartlar">
+        @foreach (var kart in kartlar)
+        {
+            @* href'i olmayan kartlar bağlantı değildir (Razor boş href'i yazmaz) *@
+            <a class="yn-kart @(kart.Adres is null ? "pasif" : null)" href="@kart.Adres">
+                <span class="yn-kart-ikon @kart.Renk"><i class="bi @kart.Ikon"></i></span>
+                <span>
+                    @if (kart.Canli)
+                    {
+                        <strong class="yn-kart-sayi" data-okunmamis-sayac data-sifirda-gorun>@kart.Sayi</strong>
+                    }
+                    else
+                    {
+                        <strong class="yn-kart-sayi">@kart.Sayi</strong>
+                    }
+                    <span class="yn-kart-ad">@kart.Ad</span>
+                    <small class="yn-kart-alt">@kart.Alt</small>
+                </span>
+            </a>
+        }
+    </div>
+</section>

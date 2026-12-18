@@ -1,0 +1,51 @@
+@model SoruSayfasi
+@{
+    var yeni = Model.Id is null;
+    var baslik = yeni ? "Yeni soru" : "Soruyu düzenle";
+    ViewData["Title"] = $"{baslik} - Yönetici paneli";
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa yn-sayfa">
+    <partial name="_YonetimUst" model="@("Sss")" />
+
+    <div class="yn-form-kart">
+        <h2 class="yn-form-baslik">@baslik</h2>
+
+        <form asp-action="@(yeni ? "SoruEkle" : "SoruDuzenle")" asp-route-id="@Model.Id" method="post" class="form-alanlar" novalidate>
+            <div asp-validation-summary="ModelOnly" class="form-uyari" role="alert"></div>
+
+            <div class="alan">
+                <label asp-for="Form.Soru"></label>
+                <input asp-for="Form.Soru" class="girdi" autocomplete="off" maxlength="@SoruFormu.SoruEnFazla" />
+                <span asp-validation-for="Form.Soru" role="alert"></span>
+            </div>
+
+            <div class="alan">
+                <label asp-for="Form.Cevap"></label>
+                <textarea asp-for="Form.Cevap" class="girdi" rows="5" maxlength="@SoruFormu.CevapEnFazla"></textarea>
+                <span asp-validation-for="Form.Cevap" role="alert"></span>
+            </div>
+
+            <div class="alan yn-sira-alani">
+                <label asp-for="Form.Sira"></label>
+                <input asp-for="Form.Sira" class="girdi" type="number" min="1" max="999" inputmode="numeric" />
+                <small class="yn-ipucu">Sorular küçükten büyüğe sıralanır.</small>
+                <span asp-validation-for="Form.Sira" role="alert"></span>
+            </div>
+
+            <div class="al-form-dugmeler">
+                <button type="submit" class="btn btn-ana"><i class="bi bi-check-lg"></i>Kaydet</button>
+                <a class="btn btn-cizgili" asp-action="Sss">Vazgeç</a>
+            </div>
+        </form>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,129 @@
+/* ---------- Yönetici paneli (Yönetici paneli, Kullanıcılar, İletişim mesajları, SSS yönetimi tasarımları) ---------- */
+/* Sekmeler ve uyarı satırları aliskanliklar.css'teki ortak sınıfları (al-sekmeler, al-uyari) kullanır */
+
+.yn-sayfa .sayfa-baslik { font-size: 2.1rem; }
+.yn-sekmeler { margin-top: 18px; }
+.yn-sekmeler a { display: inline-flex; align-items: center; gap: 6px; }
+
+/* Okunmamış mesaj rozeti */
+.yn-rozet {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+    background: var(--hata); color: var(--yuzey); font-size: .72rem; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.yn-rozet[hidden] { display: none; }
+
+/* ---------- Özet kartları ---------- */
+.yn-kartlar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.yn-kart {
+    display: flex; align-items: center; gap: 16px; padding: 22px 20px;
+    background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 16px;
+    color: var(--yazi); text-decoration: none; transition: border-color .15s, transform .15s;
+}
+.yn-kart[href]:hover { border-color: var(--ana); transform: translateY(-1px); color: var(--yazi); }
+.yn-kart-ikon {
+    width: 48px; height: 48px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--yazi);
+}
+.yn-kart > span:last-child { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+.yn-kart-sayi { font-size: 1.75rem; font-weight: 700; color: var(--ana); }
+.yn-kart-ad { font-weight: 600; }
+.yn-kart-alt { color: var(--yazi-soluk); font-size: .82rem; }
+
+/* ---------- Tablolar (Kullanıcılar, SSS) ---------- */
+.yn-tablo-kart { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; }
+/* position: relative: tablodaki ekran okuyucu metinleri (visually-hidden, position: absolute) kaydırma kutusunun
+   içinde kalır; yoksa telefonda bütün sayfayı yana taşırırlar */
+.yn-tablo-kaydir { position: relative; overflow-x: auto; }
+.yn-tablo { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.yn-tablo thead th {
+    padding: 14px 16px; text-align: left; white-space: nowrap;
+    font-size: .74rem; letter-spacing: .05em; text-transform: uppercase; color: var(--yazi-soluk); font-weight: 700;
+}
+.yn-tablo tbody tr { border-top: 1px solid var(--cizgi); }
+.yn-tablo td, .yn-tablo tbody th { padding: 12px 16px; vertical-align: middle; }
+.yn-tablo tbody th { font-weight: 600; }
+.yn-tablo tr.pasif td, .yn-tablo tr.pasif th { color: var(--yazi-soluk); }
+.yn-sen { color: var(--yazi-soluk); font-weight: 400; }
+
+.yn-islemler { text-align: right; white-space: nowrap; }
+.yn-islemler form { display: inline; margin: 0; }
+.yn-islemler .btn { min-height: 38px; padding: 6px 12px; font-size: .9rem; }
+.yn-ikon-dugme { width: 40px; justify-content: center; }
+.btn.yn-tehlike { color: var(--hata); }
+.btn.yn-tehlike:hover { border-color: var(--hata); color: var(--hata); }
+
+.yn-rol {
+    display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+    background: var(--renk-ev); color: var(--yazi);
+}
+.yn-rol.admin { background: var(--renk-sosyal); }
+.yn-tablo tr.pasif .yn-rol { opacity: .7; }
+
+.yn-sss-tablo .yn-cevap { color: var(--yazi-soluk); font-size: .88rem; min-width: 280px; }
+.yn-sss-tablo tbody th { min-width: 220px; }
+
+/* ---------- Arama, filtre, araç satırı ---------- */
+.yn-filtre { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.yn-filtre input { flex: 1 1 260px; max-width: 420px; }
+.yn-filtre select { flex: 0 0 auto; width: auto; }
+.yn-filtre .girdi { min-height: 44px; }
+
+.yn-filtre-dugmeleri { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.yn-filtre-dugmeleri a {
+    padding: 6px 14px; border-radius: 999px; border: 1px solid var(--cizgi);
+    color: var(--yazi-soluk); text-decoration: none; font-size: .9rem; background: var(--yuzey);
+}
+.yn-filtre-dugmeleri a.secili { background: var(--ana); border-color: var(--ana); color: var(--zemin); font-weight: 600; }
+
+.yn-arac-satiri { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+
+.yn-bos {
+    display: flex; align-items: center; gap: 10px; padding: 28px 20px; border-radius: 16px;
+    border: 1px dashed var(--cizgi); color: var(--yazi-soluk); background: var(--yuzey);
+}
+.yn-bos i { font-size: 1.3rem; }
+
+.yn-alt-bilgi { margin: 10px 4px 0; color: var(--yazi-soluk); font-size: .85rem; }
+
+.yn-sayfalama { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 20px; color: var(--yazi-soluk); }
+
+/* ---------- İletişim mesajları ---------- */
+.yn-mesajlar { display: flex; flex-direction: column; gap: 16px; }
+.yn-mesaj {
+    background: var(--yuzey); border: 1px solid var(--cizgi); border-left: 4px solid var(--cizgi);
+    border-radius: 16px; padding: 18px 20px;
+}
+.yn-mesaj.okunmamis { border-left-color: var(--ana); }
+.yn-mesaj-ust { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 16px; }
+.yn-mesaj-kimden { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.yn-mesaj-kimden a { color: var(--ana); font-size: .9rem; overflow-wrap: anywhere; }
+.yn-mesaj-ust time { color: var(--yazi-soluk); font-size: .82rem; white-space: nowrap; }
+.yn-konu {
+    padding: 2px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600;
+    background: var(--renk-ev); color: var(--yazi);
+}
+.yn-mesaj-metin { margin: 12px 0 14px; white-space: pre-line; overflow-wrap: anywhere; }
+.yn-mesaj-islemler { display: flex; flex-wrap: wrap; gap: 8px; }
+.yn-mesaj-islemler form { margin: 0; }
+.yn-mesaj-islemler .btn { min-height: 38px; padding: 6px 12px; font-size: .9rem; }
+
+/* ---------- Soru formu ---------- */
+.yn-form-kart {
+    max-width: 720px; background: var(--yuzey); border: 1px solid var(--cizgi);
+    border-radius: 18px; padding: 28px 32px;
+}
+.yn-form-baslik { font-size: 1.4rem; font-weight: 700; color: var(--yazi); margin: 0 0 18px; }
+.yn-sira-alani .girdi { max-width: 120px; }
+.yn-ipucu { color: var(--yazi-soluk); font-size: .8rem; }
+
+/* ---------- Telefon ve tablet ---------- */
+@media (max-width: 991.98px) {
+    .yn-kartlar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 575.98px) {
+    .yn-kartlar { grid-template-columns: minmax(0, 1fr); }
+    .yn-form-kart { padding: 20px 18px; }
+    .yn-filtre input, .yn-filtre select, .yn-filtre .btn { flex: 1 1 100%; max-width: none; }
+}

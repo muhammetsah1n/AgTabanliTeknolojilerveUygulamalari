@@ -1,0 +1,66 @@
+@model List<DijitalAjanda.Web.Models.Entities.SikcaSorulanSoru>
+@using DijitalAjanda.Web.Services
+@{
+    ViewData["Title"] = "SSS yönetimi - Yönetici paneli";
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa yn-sayfa">
+    <partial name="_YonetimUst" model="@("Sss")" />
+
+    <div class="yn-arac-satiri">
+        <a class="btn btn-cizgili" asp-controller="Sss" asp-action="Index" target="_blank">
+            <i class="bi bi-box-arrow-up-right"></i>Sayfayı gör
+        </a>
+        <a class="btn btn-ana" asp-action="SoruEkle"><i class="bi bi-plus-lg"></i>Yeni soru</a>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="yn-bos"><i class="bi bi-question-circle"></i>Henüz soru yok. Sıkça Sorulan Sorular sayfası boş görünüyor.</div>
+    }
+    else
+    {
+        <div class="yn-tablo-kart">
+            <div class="yn-tablo-kaydir">
+                <table class="yn-tablo yn-sss-tablo">
+                    <thead>
+                        <tr>
+                            <th scope="col">Sıra</th>
+                            <th scope="col">Soru</th>
+                            <th scope="col">Cevap</th>
+                            <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model)
+                        {
+                            <tr>
+                                <td>@s.Sira</td>
+                                <th scope="row">@s.Soru</th>
+                                <td class="yn-cevap" title="@s.Cevap">@YonetimKurallari.Kisalt(s.Cevap, 90)</td>
+                                <td class="yn-islemler">
+                                    <a class="btn btn-cizgili btn-sm yn-ikon-dugme" asp-action="SoruDuzenle" asp-route-id="@s.Id"
+                                       title="Düzenle" aria-label="Düzenle: @s.Soru"><i class="bi bi-pencil"></i></a>
+                                    <form method="post" asp-action="SoruSil" asp-route-id="@s.Id">
+                                        <button type="submit" class="btn btn-cizgili btn-sm yn-ikon-dugme yn-tehlike"
+                                                title="Sil" aria-label="Sil: @s.Soru"
+                                                data-onay="“@s.Soru” sorusu silinsin mi?"><i class="bi bi-trash3"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/yonetim.js" asp-append-version="true"></script>
+}
