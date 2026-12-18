@@ -1,0 +1,81 @@
+@model MesajlarSayfasi
+@{
+    ViewData["Title"] = "İletişim mesajları - Yönetici paneli";
+    var donus = Context.Request.Path + Context.Request.QueryString;
+    var filtreler = new[]
+    {
+        (Deger: MesajFiltresi.Tumu, Ad: "Tümü"),
+        (Deger: MesajFiltresi.Okunmamis, Ad: "Okunmamış"),
+        (Deger: MesajFiltresi.Okunmus, Ad: "Okunmuş")
+    };
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa yn-sayfa">
+    <partial name="_YonetimUst" model="@("Mesajlar")" />
+
+    <nav class="yn-filtre-dugmeleri" aria-label="Mesaj filtresi">
+        @foreach (var f in filtreler)
+        {
+            var secili = Model.Filtre == f.Deger;
+            <a class="@(secili ? "secili" : null)" aria-current="@(secili ? "true" : null)"
+               asp-action="Mesajlar" asp-route-filtre="@f.Deger">@f.Ad</a>
+        }
+    </nav>
+
+    @* Yeni mesaj geldiğinde bu sayfadaki yönetici sayfayı yenilemeye davet edilir (canli.js) *@
+    <div class="al-uyari" role="status" data-yeni-mesaj-uyarisi hidden>
+        Yeni bir mesaj geldi. <a href="@donus">Listeyi yenile</a>
+    </div>
+
+    @if (Model.Liste.ToplamKayit == 0)
+    {
+        <div class="yn-bos"><i class="bi bi-envelope-open"></i>
+            @(Model.Filtre == MesajFiltresi.Okunmamis ? "Okunmamış mesaj yok." : "Henüz mesaj yok.")
+        </div>
+    }
+
+    <div class="yn-mesajlar">
+        @foreach (var m in Model.Liste.Ogeler)
+        {
+            <article class="yn-mesaj @(m.OkunduMu ? null : "okunmamis")" aria-label="@m.AdSoyad mesajı">
+                <header class="yn-mesaj-ust">
+                    <div class="yn-mesaj-kimden">
+                        <strong>@m.AdSoyad</strong>
+                        <a href="mailto:@m.Email">@m.Email</a>
+                        <span class="yn-konu">@YonetimGorunumu.KonuAdi(m.Konu)</span>
+                        @if (!m.OkunduMu)
+                        {
+                            <span class="visually-hidden">(okunmamış)</span>
+                        }
+                    </div>
+                    <time datetime="@m.Tarih.ToString("o")">@YonetimGorunumu.TarihSaat(m.Tarih)</time>
+                </header>
+                <p class="yn-mesaj-metin">@m.Mesaj</p>
+                <div class="yn-mesaj-islemler">
+                    <form method="post" asp-action="MesajOkundu" asp-route-id="@m.Id">
+                        <input type="hidden" name="okundu" value="@(m.OkunduMu ? "false" : "true")" />
+                        <input type="hidden" name="donus" value="@donus" />
+                        <button type="submit" class="btn btn-cizgili btn-sm">@(m.OkunduMu ? "Okunmadı yap" : "Okundu yap")</button>
+                    </form>
+                    <form method="post" asp-action="MesajSil" asp-route-id="@m.Id">
+                        <input type="hidden" name="donus" value="@donus" />
+                        <button type="submit" class="btn btn-cizgili btn-sm yn-tehlike"
+                                data-onay="@m.AdSoyad kişisinin mesajı silinsin mi? Bu işlem geri alınamaz.">Sil</button>
+                    </form>
+                </div>
+            </article>
+        }
+    </div>
+
+    <partial name="_Sayfalama" model="@(new SayfaBaglantilari(Model.Liste.Sayfa, Model.Liste.SayfaSayisi, "Mesajlar",
+        new() { ["filtre"] = Model.Filtre.ToString() }))" />
+</section>
+
+@section Scripts {
+    <script src="~/js/yonetim.js" asp-append-version="true"></script>
+}

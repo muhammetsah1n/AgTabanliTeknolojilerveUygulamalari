@@ -1,0 +1,115 @@
+@model KullanicilarSayfasi
+@{
+    ViewData["Title"] = "Kullanıcılar - Yönetici paneli";
+    // İşlemden sonra aynı arama, filtre ve sayfaya dönülür
+    var donus = Context.Request.Path + Context.Request.QueryString;
+    var durumlar = new[]
+    {
+        (Deger: KullaniciDurumFiltresi.Tumu, Ad: "Tümü"),
+        (Deger: KullaniciDurumFiltresi.Aktif, Ad: "Aktif"),
+        (Deger: KullaniciDurumFiltresi.Pasif, Ad: "Pasif"),
+        (Deger: KullaniciDurumFiltresi.Admin, Ad: "Yönetici")
+    };
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/yonetim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa yn-sayfa">
+    <partial name="_YonetimUst" model="@("Kullanicilar")" />
+
+    <form method="get" asp-action="Kullanicilar" class="yn-filtre" role="search">
+        <label class="visually-hidden" for="arama">Ad ya da e-posta</label>
+        <input id="arama" name="arama" value="@Model.Arama" class="girdi" type="search"
+               placeholder="Ad ya da e-posta ara" autocomplete="off" maxlength="100" />
+        <label class="visually-hidden" for="durum">Durum</label>
+        <select id="durum" name="durum" class="girdi">
+            @foreach (var d in durumlar)
+            {
+                <option value="@d.Deger" selected="@(Model.Durum == d.Deger)">@d.Ad</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-cizgili"><i class="bi bi-search"></i>Ara</button>
+    </form>
+
+    @if (Model.Liste.ToplamKayit == 0)
+    {
+        <div class="yn-bos"><i class="bi bi-people"></i>Aramana uyan kullanıcı yok.</div>
+    }
+    else
+    {
+        <div class="yn-tablo-kart">
+            <div class="yn-tablo-kaydir">
+                <table class="yn-tablo">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ad soyad</th>
+                            <th scope="col">E-posta</th>
+                            <th scope="col">Kayıt tarihi</th>
+                            <th scope="col">Son giriş</th>
+                            <th scope="col">Rol</th>
+                            <th scope="col">Durum</th>
+                            <th scope="col"><span class="visually-hidden">İşlemler</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var k in Model.Liste.Ogeler)
+                        {
+                            var kendisi = k.Id == Model.KendiId;
+                            <tr class="@(k.AktifMi ? null : "pasif")">
+                                <th scope="row">@k.AdSoyad @if (kendisi) { <small class="yn-sen">(sen)</small> }</th>
+                                <td>@k.Email</td>
+                                <td>@YonetimGorunumu.Tarih(k.KayitTarihi)</td>
+                                <td>@(k.SonGirisTarihi is DateTime son ? YonetimGorunumu.TarihSaat(son) : "Hiç giriş yapmadı")</td>
+                                <td><span class="yn-rol @(k.AdminMi ? "admin" : null)">@(k.AdminMi ? "Admin" : "Kullanıcı")</span></td>
+                                <td>@(k.AktifMi ? "Aktif" : "Pasif")</td>
+                                <td class="yn-islemler">
+                                    @* Yönetici kendi yetkisini alamaz ve kendini pasifleştiremez (sunucu da kontrol eder) *@
+                                    @if (!(kendisi && k.AdminMi))
+                                    {
+                                        <form method="post" asp-action="KullaniciRol" asp-route-id="@k.Id">
+                                            <input type="hidden" name="admin" value="@(k.AdminMi ? "false" : "true")" />
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            <button type="submit" class="btn btn-cizgili btn-sm"
+                                                    data-onay="@(k.AdminMi ? $"{k.AdSoyad} kullanıcısının yönetici yetkisi alınsın mı?" : $"{k.AdSoyad} yönetici yapılsın mı? Yönetim paneline erişebilecek.")">
+                                                @(k.AdminMi ? "Admin'liği al" : "Admin yap")
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (!kendisi)
+                                    {
+                                        <form method="post" asp-action="KullaniciAktiflik" asp-route-id="@k.Id">
+                                            <input type="hidden" name="aktif" value="@(k.AktifMi ? "false" : "true")" />
+                                            <input type="hidden" name="donus" value="@donus" />
+                                            @if (k.AktifMi)
+                                            {
+                                                <button type="submit" class="btn btn-cizgili btn-sm yn-tehlike"
+                                                        data-onay="@k.AdSoyad pasifleştirilsin mi? Açık oturumları kapanır ve giriş yapamaz.">
+                                                    Pasifleştir
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-cizgili btn-sm">Aktif et</button>
+                                            }
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <p class="yn-alt-bilgi">@Model.Liste.ToplamKayit kullanıcı</p>
+    }
+
+    <partial name="_Sayfalama" model="@(new SayfaBaglantilari(Model.Liste.Sayfa, Model.Liste.SayfaSayisi, "Kullanicilar",
+        new() { ["arama"] = Model.Arama, ["durum"] = Model.Durum.ToString() }))" />
+</section>
+
+@section Scripts {
+    <script src="~/js/yonetim.js" asp-append-version="true"></script>
+}

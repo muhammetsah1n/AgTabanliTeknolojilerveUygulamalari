@@ -1,0 +1,43 @@
+@model string
+@* Yönetici paneli başlığı, sekmeler ve işlem mesajı; Model = seçili sekmenin action adı *@
+@{
+    var okunmamis = ViewData["OkunmamisMesaj"] as int? ?? 0;
+    var mesaj = TempData["YonetimMesaj"] as string;
+    var hata = TempData["YonetimHata"] as string;
+
+    var sekmeler = new[]
+    {
+        (Action: "Index", Ad: "Özet"),
+        (Action: "Kullanicilar", Ad: "Kullanıcılar"),
+        (Action: "Mesajlar", Ad: "İletişim mesajları"),
+        (Action: "Sss", Ad: "SSS")
+    };
+}
+
+<h1 class="sayfa-baslik mb-2">Yönetici paneli</h1>
+<span class="etiket"><i class="bi bi-shield me-1"></i>Yönetici paneli</span>
+
+<nav class="al-sekmeler yn-sekmeler" aria-label="Yönetici paneli sekmeleri">
+    @foreach (var sekme in sekmeler)
+    {
+        var secili = Model == sekme.Action;
+        <a class="@(secili ? "secili" : null)" aria-current="@(secili ? "page" : null)" asp-action="@sekme.Action">
+            @sekme.Ad
+            @if (sekme.Action == "Mesajlar")
+            {
+                @* Okunmamış mesaj sayısı; yeni mesaj gelince sayfa yenilenmeden güncellenir (data-okunmamis-sayac) *@
+                <span class="yn-rozet" data-okunmamis-sayac hidden="@(okunmamis == 0)"
+                      title="Okunmamış mesaj">@okunmamis</span>
+            }
+        </a>
+    }
+</nav>
+
+@if (mesaj is not null)
+{
+    <div class="al-uyari" role="status">@mesaj</div>
+}
+@if (hata is not null)
+{
+    <div class="al-uyari hata" role="alert">@hata</div>
+}
