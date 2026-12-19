@@ -17,6 +17,7 @@ namespace DijitalAjanda.Web.Controllers.Api;
 [Authorize]
 [Produces("application/json")]
 [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+[AnlikGuncelleme(CanliAlanlar.Bugun)]
 public class YapilacaklarController : ControllerBase
 {
     private readonly IYapilacakServisi _servis;

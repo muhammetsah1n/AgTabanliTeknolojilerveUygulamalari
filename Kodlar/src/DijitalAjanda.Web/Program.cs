@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using DijitalAjanda.Web.Data;
+using DijitalAjanda.Web.Hubs;
 using DijitalAjanda.Web.Models.Api;
 using DijitalAjanda.Web.Models.Entities;
 using DijitalAjanda.Web.Services;
@@ -68,6 +69,13 @@ builder.Services.AddScoped<IYonetimServisi, YonetimServisi>();
 // Açık oturumlar hesabı dakikada bir yeniden doğrular (varsayılan 30 dakika): yönetici bir kullanıcıyı
 // pasifleştirince oturumu kapanır, rolünü değiştirince oturum yeni rolü alır
 builder.Services.Configure<SecurityStampValidatorOptions>(options => options.ValidationInterval = TimeSpan.FromMinutes(1));
+
+// SignalR: aynı hesabın açık olduğu cihazlara anlık güncelleme ve etkinlik hatırlatıcıları (Hubs/AjandaHub.cs)
+builder.Services.AddSignalR();
+builder.Services.AddSingleton<IAnlikBildirimServisi, AnlikBildirimServisi>();
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.Configure<HatirlaticiAyarlari>(builder.Configuration.GetSection("Hatirlatici"));
+builder.Services.AddHostedService<HatirlaticiServisi>();
 
 // Resmi tatiller: Nager.Date harici API'si (yıllık liste önbellekte tutulur)
 builder.Services.AddMemoryCache();
@@ -161,9 +169,12 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapHub<AjandaHub>(AjandaHub.Adres);
+
 app.Run();
 
-static bool ApiIstegi(HttpRequest istek) => istek.Path.StartsWithSegments("/api");
+// Web API ve SignalR istekleri: oturum yoksa giriş sayfasına yönlendirilmez, 401 döner; hata sayfası gösterilmez
+static bool ApiIstegi(HttpRequest istek) => istek.Path.StartsWithSegments("/api") || istek.Path.StartsWithSegments("/hub");
 
 static Task ApiYanitiVeyaYonlendir(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> context, int durumKodu)
 {

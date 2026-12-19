@@ -14,6 +14,7 @@ namespace DijitalAjanda.Web.Controllers;
 // Değişiklik yapan bütün istekler (POST) CSRF doğrulama anahtarı ister.
 [Authorize(Roles = Roller.Admin)]
 [AutoValidateAntiforgeryToken]
+[AnlikGuncelleme(CanliAlanlar.Yonetim)]
 public class YonetimController : Controller
 {
     private const string MesajAnahtari = "YonetimMesaj";
