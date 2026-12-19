@@ -1,0 +1,51 @@
+/* ---------- Anlık güncelleme ve hatırlatıcı bildirimleri (js/canli.js) ---------- */
+
+/* "Başka bir cihazda değişiklik yapıldı — Yenile" şeridi: üst menünün hemen altında, ortada */
+.canli-serit {
+    position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 1080;
+    display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px);
+    padding: 10px 12px 10px 16px; border-radius: 14px;
+    background: var(--yuzey); border: 1px solid var(--cizgi); box-shadow: 0 10px 30px var(--golge);
+    color: var(--yazi); font-size: .92rem;
+}
+.canli-serit[hidden] { display: none; }
+.canli-serit > i { color: var(--ana); font-size: 1.1rem; }
+.canli-serit .btn { white-space: nowrap; }
+
+/* Bildirim kartları: sağ altta üst üste */
+.canli-bildirimler {
+    position: fixed; right: 16px; bottom: 16px; z-index: 1080;
+    display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100% - 32px));
+}
+.canli-kart {
+    display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 14px 14px;
+    background: var(--yuzey); border: 1px solid var(--cizgi); border-left: 4px solid var(--ana);
+    border-radius: 14px; box-shadow: 0 10px 30px var(--golge);
+    color: var(--yazi); text-decoration: none; animation: canli-gir .2s ease-out;
+}
+a.canli-kart:hover { color: var(--yazi); border-color: var(--ana); }
+.canli-kart.kapaniyor { opacity: 0; transform: translateY(6px); transition: opacity .2s, transform .2s; }
+.canli-kart-ikon {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ana-zemin); color: var(--ana); font-size: 1.05rem;
+}
+.canli-kart-metin { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
+.canli-kart-metin strong { overflow-wrap: anywhere; }
+.canli-kart-metin small { color: var(--yazi-soluk); }
+
+.canli-serit .btn-kapat, .canli-kart .btn-kapat {
+    border: 0; background: transparent; color: var(--yazi-soluk);
+    width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+}
+.canli-serit .btn-kapat:hover, .canli-kart .btn-kapat:hover { background: var(--ana-zemin); color: var(--ana); }
+
+@keyframes canli-gir {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .canli-kart { animation: none; }
+    .canli-kart.kapaniyor { transition: none; }
+}

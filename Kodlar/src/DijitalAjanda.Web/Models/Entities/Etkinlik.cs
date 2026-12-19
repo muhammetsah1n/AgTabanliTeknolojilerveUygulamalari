@@ -25,4 +25,7 @@ public class Etkinlik
 
     // Etkinlikten kaç dakika önce hatırlatılacağı; null ise hatırlatma yok
     public int? HatirlaticiDk { get; set; }
+
+    // Hatırlatıcı bildirimi gönderildi mi (Services/HatirlaticiServisi.cs); etkinliğin saati değişince sıfırlanır
+    public bool HatirlaticiGonderildi { get; set; }
 }

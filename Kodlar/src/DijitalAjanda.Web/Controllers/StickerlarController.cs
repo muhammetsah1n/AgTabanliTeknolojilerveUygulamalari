@@ -10,6 +10,7 @@ namespace DijitalAjanda.Web.Controllers;
 // Bugün sayfasına (gün, hafta ya da ay görünümüne) sticker yapıştırma, taşıma ve kaldırma.
 // Konumlar kültürden bağımsız olsun diye tam sayı gelir: x = yüzde × 100 (0–10000), y = piksel.
 [Authorize]
+[AnlikGuncelleme(CanliAlanlar.Bugun)]
 public class StickerlarController : Controller
 {
     // Görsel en fazla 2 MB; form alanlarıyla birlikte isteğin tamamına biraz pay bırakılır

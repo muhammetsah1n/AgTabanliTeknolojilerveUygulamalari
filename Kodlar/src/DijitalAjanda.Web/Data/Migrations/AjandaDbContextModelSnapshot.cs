@@ -104,6 +104,9 @@ namespace DijitalAjanda.Web.Data.Migrations
                     b.Property<int?>("HatirlaticiDk")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("HatirlaticiGonderildi")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("KullaniciId")
                         .IsRequired()
                         .HasColumnType("text");

@@ -1,14 +1,21 @@
 ﻿@using DijitalAjanda.Web.Models.Entities
 @using Microsoft.AspNetCore.Antiforgery
 @using Microsoft.AspNetCore.Identity
+@using DijitalAjanda.Web.Services
 @inject UserManager<Kullanici> KullaniciYonetici
 @inject IAntiforgery Antiforgery
 @{
     // Giriş yapan kullanıcının hesabında kayıtlı tema, tarayıcıdaki seçimden önce gelir
     string? kayitliTema = null;
     string? dogrulamaAnahtari = null;
-    if (User.Identity?.IsAuthenticated == true)
+    string? canliAlan = null;
+    var girisYapti = User.Identity?.IsAuthenticated == true;
+    if (girisYapti)
     {
+        // Açık sayfanın anlık güncelleme alanı: başka cihazda bu alanda değişiklik olunca sayfa yenilenir (canli.js)
+        canliAlan = CanliAlanlar.SayfaAlani(ViewContext.RouteData.Values["controller"]?.ToString(),
+            ViewContext.RouteData.Values["action"]?.ToString());
+
         var kullanici = await KullaniciYonetici.GetUserAsync(User);
         kayitliTema = kullanici?.TemaTercihi switch
         {
@@ -28,6 +35,10 @@
     {
         <meta name="tema-adresi" content="@Url.Action("Kaydet", "Tema")" />
         <meta name="istek-dogrulama" content="@dogrulamaAnahtari" />
+    }
+    @if (canliAlan is not null)
+    {
+        <meta name="canli-alan" content="@canliAlan" />
     }
     <title>@ViewData["Title"] - Dijital Ajanda</title>
     <script>
@@ -50,6 +61,10 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @if (girisYapti)
+    {
+        <link rel="stylesheet" href="~/css/canli.css" asp-append-version="true" />
+    }
     @await RenderSectionAsync("Stiller", required: false)
 </head>
 <body>
@@ -64,6 +79,12 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (girisYapti)
+    {
+        @* SignalR: diğer cihazlardaki değişiklikler, etkinlik hatırlatıcıları ve yöneticiye yeni mesaj bildirimi *@
+        <script src="~/lib/microsoft-signalr/dist/browser/signalr.min.js"></script>
+        <script src="~/js/canli.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

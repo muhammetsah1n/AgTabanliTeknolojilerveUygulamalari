@@ -10,6 +10,7 @@ namespace DijitalAjanda.Web.Controllers;
 
 // Alışkanlıklar sayfasının "Kitaplık" sekmesi: kitap ve film rafları
 [Authorize]
+[AnlikGuncelleme(CanliAlanlar.Kitaplik)]
 public class KitaplikController : Controller
 {
     private readonly IKitapServisi _kitapServisi;

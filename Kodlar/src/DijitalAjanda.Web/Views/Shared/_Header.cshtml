@@ -53,6 +53,14 @@
                     <button type="button" class="btn btn-ikon" id="temaDegistir" title="Açık / koyu tema" aria-label="Açık / koyu tema">
                         <i class="bi bi-moon-stars"></i>
                     </button>
+                    @if (girisYapti && !adminMi)
+                    {
+                        @* Etkinlik hatırlatıcıları için masaüstü bildirim izni (canli.js); tarayıcı desteklemiyorsa gizli kalır *@
+                        <button type="button" class="btn btn-ikon" id="bildirimIzni" hidden
+                                title="Hatırlatıcı bildirimlerini aç" aria-label="Hatırlatıcı bildirimlerini aç">
+                            <i class="bi bi-bell"></i>
+                        </button>
+                    }
                     @if (girisYapti)
                     {
                         <span class="kullanici-eposta">@User.Identity!.Name</span>

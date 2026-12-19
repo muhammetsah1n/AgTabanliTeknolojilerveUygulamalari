@@ -93,6 +93,11 @@ public class MaddeServisi : IMaddeServisi
             {
                 etkinlik.Bitis = etkinlik.Bitis.Value + (yeniBaslangic - etkinlik.Baslangic);
             }
+            // Saat değişince hatırlatıcı yeni saate göre yeniden gönderilir
+            if (yeniBaslangic != etkinlik.Baslangic)
+            {
+                etkinlik.HatirlaticiGonderildi = false;
+            }
             etkinlik.Baslangic = yeniBaslangic;
         }
 

@@ -9,6 +9,7 @@ namespace DijitalAjanda.Web.Controllers;
 
 // Alışkanlıklar sayfasının "Su takibi" sekmesi
 [Authorize]
+[AnlikGuncelleme(CanliAlanlar.Su)]
 public class SuTakibiController : Controller
 {
     private readonly ISuServisi _suServisi;

@@ -1,3 +1,4 @@
+using DijitalAjanda.Web.Hubs;
 using DijitalAjanda.Web.Models.Entities;
 using DijitalAjanda.Web.Models.ViewModels.Destek;
 using DijitalAjanda.Web.Services;
@@ -14,11 +15,18 @@ public class BizeUlasinController : Controller
 
     private readonly IDestekServisi _destekServisi;
     private readonly UserManager<Kullanici> _kullaniciYonetici;
+    private readonly IYonetimServisi _yonetimServisi;
+    private readonly IAnlikBildirimServisi _bildirim;
+    private readonly ILogger<BizeUlasinController> _logger;
 
-    public BizeUlasinController(IDestekServisi destekServisi, UserManager<Kullanici> kullaniciYonetici)
+    public BizeUlasinController(IDestekServisi destekServisi, UserManager<Kullanici> kullaniciYonetici,
+        IYonetimServisi yonetimServisi, IAnlikBildirimServisi bildirim, ILogger<BizeUlasinController> logger)
     {
         _destekServisi = destekServisi;
         _kullaniciYonetici = kullaniciYonetici;
+        _yonetimServisi = yonetimServisi;
+        _bildirim = bildirim;
+        _logger = logger;
     }
 
     // /BizeUlasin?konu=Hata — SSS sayfasındaki bağlantılar formu ilgili konuyla açar
@@ -48,6 +56,7 @@ public class BizeUlasinController : Controller
         if (!form.BotMu)
         {
             await _destekServisi.MesajKaydetAsync(form);
+            await YoneticilereBildirAsync(form);
         }
 
         TempData[GonderildiAnahtari] = true;
@@ -61,5 +70,21 @@ public class BizeUlasinController : Controller
         if (TempData[GonderildiAnahtari] is not true) return RedirectToAction(nameof(Index));
 
         return View();
+    }
+
+    // Açık yönetici panellerinde okunmamış mesaj rozeti sayfa yenilenmeden güncellenir (SignalR)
+    private async Task YoneticilereBildirAsync(IletisimFormu form)
+    {
+        try
+        {
+            var konu = IletisimFormu.Konular.FirstOrDefault(k => k.Konu == form.Konu).Ad ?? "Diğer";
+            var okunmamis = await _yonetimServisi.OkunmamisMesajSayisiAsync();
+            await _bildirim.YeniMesajAsync(new YeniMesajBildirimi(form.AdSoyad.Trim(), konu, okunmamis));
+        }
+        catch (Exception ex)
+        {
+            // Mesaj kaydedildi; bildirim gitmese de yönetici paneli açılınca görünür
+            _logger.LogWarning(ex, "Yeni mesaj bildirimi gönderilemedi.");
+        }
     }
 }

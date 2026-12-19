@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace DijitalAjanda.Web.Controllers;
 
 [Authorize]
+[AnlikGuncelleme(CanliAlanlar.Bugun)]
 public class BugunController : Controller
 {
     private readonly IBugunServisi _bugunServisi;

@@ -29,6 +29,9 @@ bullet journal yöntemiyle tasarlanmış ağ tabanlı bir ajanda uygulaması.
 - **PostgreSQL** + **Entity Framework Core** (Npgsql, Code-First, migration)
 - **ASP.NET Core Identity** — giriş, kayıt, şifre sıfırlama, `Admin` / `Kullanici` rolleri
 - **ASP.NET Core Web API** + **Swagger** (Swashbuckle) — yapılacaklar için REST API
+- **Nager.Date** harici API'si — resmi tatiller (`HttpClient` + `IMemoryCache`)
+- **ASP.NET Core Rate Limiting** — Bize ulaşın formunda IP başına hız sınırı
+- **ASP.NET Core SignalR** — cihazlar arası anlık güncelleme ve bildirimler (`@microsoft/signalr` istemcisi `wwwroot/lib` altında); `BackgroundService` ile hatırlatıcılar
 - **Bootstrap 5.3**, Bootstrap Icons, Inter ve Caveat yazı tipleri (`wwwroot/lib` altında, internet gerektirmez)
 
 ## Kurulum
@@ -145,15 +148,73 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
   Dosyalar rastgele adla `wwwroot/uploads/stickerlar` klasörüne kaydedilir (bu klasör depoya girmez) ve `nosniff` başlığıyla sunulur.
   Sticker silinince dosyası da silinir; yalnızca bu klasördeki, bu biçimde adlandırılmış dosyalar silinebilir.
 
+## Resmi Tatiller (Nager.Date API)
+
+- Takvimdeki, hafta ve ay görünümlerindeki resmi tatiller, Ramazan ve Kurban Bayramı dahil,
+  [Nager.Date](https://date.nager.at) API'sinden alınır: `GET https://date.nager.at/api/v3/PublicHolidays/{yil}/TR`
+  (`Services/NagerTatilServisi.cs`). Ayar: `appsettings.json` → `NagerDate` (adres, ülke, 5 sn zaman aşımı).
+- Her yılın listesi bir kez istenir ve 12 saat önbellekte tutulur. Yılbaşı haftası gibi iki yıla yayılan aralıklarda iki yıl da alınır.
+- Yalnızca bütün ülkede geçerli resmi tatiller gösterilir; *(Tentative Date)* eki kaldırılır; aynı güne düşen iki tatil
+  `·` ile birleştirilir (ör. 19 Mayıs 2027).
+- API'ye ulaşılamazsa, hata dönerse ya da 5 saniyede yanıt gelmezse sayfa yine açılır: sabit tarihli 7 tatil gösterilir
+  ve API 10 dakika sonra yeniden denenir.
+
+## Destek: SSS ve Bize Ulaşın
+
+- **Sıkça Sorulan Sorular** (`/Sss`, alt bilgideki *Destek* bölümünden): sorular `SikcaSorulanSorular` tablosundan
+  `Sira`ya göre gelir ve açılır-kapanır kartlarda gösterilir. Arama kutusu büyük/küçük harf ve Türkçe karakter farkı gözetmeden süzer.
+  İlk 10 soru `SssVarsayilanSorulari` migration'ıyla eklenir (`Data/SssVarsayilanlari.cs`); Yönetim panelinden eklenir, düzenlenir ve silinir.
+- **Bize Ulaşın** (`/BizeUlasin`): ad soyad, e-posta, konu (Öneri / Hata bildirimi / Diğer) ve 10–2000 karakterlik mesaj.
+  Giriş yapan kullanıcının adı ve e-postası hazır gelir. Mesajlar `IletisimMesajlari` tablosuna kaydedilir.
+- **Spam koruması:** aynı IP adresinden 10 dakikada en fazla 5 mesaj (fazlasında *Biraz bekle* sayfası, HTTP 429);
+  botların doldurduğu görünmez bir tuzak alanı (dolu gelirse mesaj kaydedilmez); CSRF doğrulaması.
+- Giriş yapmadan da her iki sayfa açılır.
+
+## Anlık Güncelleme ve Hatırlatıcılar (SignalR)
+
+- Giriş yapan kullanıcının her sekmesi ve cihazı `/hub/ajanda` hub'ına bağlanır (`Hubs/AjandaHub.cs`). Bağlantılar
+  kullanıcıya özel gruba, yöneticiler ayrıca `yoneticiler` grubuna eklenir; bir kullanıcının bildirimi başkasına gitmez.
+- **Cihazlar arası güncelleme:** Bugün, Alışkanlıklar, Su takibi, Kitaplık ve Yönetim sayfalarında başarılı bir
+  değişiklikten (POST / PUT / PATCH / DELETE) sonra `[AnlikGuncelleme]` filtresi aynı kullanıcının diğer cihazlarına
+  *hangi sayfa değişti* bilgisini yollar. Değişikliği yapan sekme `X-Canli-Baglanti` başlığıyla tanınır ve kendine bildirim almaz.
+  Geçersiz istekler (doğrulama hatası, 4xx / 5xx) bildirilmez.
+- Bildirimi alan sayfa kaydırma konumunu koruyarak kendiliğinden yenilenir. Kullanıcı o sırada bir alana yazı yazıyorsa
+  yenilenmez; üstte *Başka bir cihazda değişiklik yapıldı — Yenile* şeridi çıkar. Bağlantı koparsa kendiliğinden yeniden kurulur.
+- **Etkinlik hatırlatıcıları:** `HatirlaticiServisi` (arka plan servisi) 30 saniyede bir, hatırlatma zamanı gelen
+  etkinlikleri bulur ve sahibinin açık bütün sayfalarına bildirim kartı gönderir (ör. *15 dakika sonra · 14:30*; tıklanınca
+  o günün sayfası açılır). İzin verildiyse masaüstü bildirimi de gösterilir (üst menüdeki zil düğmesi).
+  Her hatırlatıcı bir kez gönderilir (`HatirlaticiGonderildi`); etkinliğin başlangıcı değiştirilirse yeniden kurulur.
+  15 dakikadan fazla geciken hatırlatıcılar gönderilmez. Saat dilimi `Hatirlatici:SaatDilimi` ayarındadır (varsayılan Europe/Istanbul).
+- Bize ulaşın formundan yeni mesaj gelince açık olan yönetici sayfalarına bildirim gider ve okunmamış mesaj sayacı güncellenir.
+
+## Yönetim Paneli
+
+`/Yonetim` yalnızca Admin rolüne açıktır (giriş ekranındaki **Yönetici girişi** sekmesi).
+
+- **Özet:** kullanıcı (aktif) sayısı, toplam görev, etkinlik, not ve alışkanlık sayıları, okunmamış mesaj sayısı.
+- **Kullanıcılar:** ad / e-posta araması, Tümü / Aktif / Pasif / Admin süzgeci, sayfalama (20'şer). Kullanıcıyı
+  pasifleştirme / aktif etme ve Admin yetkisi verme / alma. Pasifleştirilen kullanıcının açık oturumları en geç 1 dakikada
+  kapanır ve yeniden giriş yapamaz; rol değişikliği de 1 dakika içinde geçerli olur. Yönetici kendi hesabını
+  pasifleştiremez, kendi Admin yetkisini alamaz.
+- **İletişim mesajları:** Tümü / Okunmamış / Okunmuş süzgeci, sayfalama (10'ar), okundu / okunmadı işaretleme, silme.
+  Sekmedeki rozet okunmamış mesaj sayısını gösterir.
+- **SSS:** soruları listeleme, ekleme, düzenleme (soru 5–250, cevap 5–2000 karakter, sıra 1–999) ve silme.
+  Değişiklikler herkese açık SSS sayfasına hemen yansır.
+- Silme, pasifleştirme ve yetki işlemleri onay sorar; bütün formlarda CSRF doğrulaması vardır.
+
 ### Birim testleri
 
 ```bash
 dotnet test Kodlar/DijitalAjanda.sln
 ```
 
-`Kodlar/tests/DijitalAjanda.Tests` (xUnit, 77 test): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi,
+`Kodlar/tests/DijitalAjanda.Tests` (xUnit, 160 test): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi,
 su takibindeki yüzde / litre hesapları; görsel yükleme güvenliği (dosya imzası, boyut sınırı, SVG'nin reddedilmesi,
-rastgele dosya adı, klasör dışındaki dosyaların silinememesi); stickerın hangi gün / hafta / ay sayfasına ait olduğu.
+rastgele dosya adı, klasör dışındaki dosyaların silinememesi); stickerın hangi gün / hafta / ay sayfasına ait olduğu;
+Nager.Date yanıtının dönüştürülmesi, yıl geçişi, önbellek ve API hatasında yedek tatil listesi (sahte HTTP katmanıyla,
+gerçek API'ye gidilmeden); Bize ulaşın formunun doğrulama kuralları ve bot tuzağı;
+hatırlatıcı zamanı ve metni, anlık güncellemenin hangi isteklerde ve kime gönderildiği (sahte hub ile);
+yönetim panelinin kuralları (kendini pasifleştirememe, arama deseni, sayfalama, SSS formu doğrulaması).
 
 ## Roller
 
@@ -161,7 +222,7 @@ rastgele dosya adı, klasör dışındaki dosyaların silinememesi); stickerın 
 |---|---|
 | Ziyaretçi | Ana sayfa, kayıt, giriş, şifremi unuttum, gizlilik |
 | Kullanici | Bugün sayfası (kendi not, yapılacak ve etkinlikleri), Yapılacaklar API'si, Alışkanlıklar, Kitaplık ve diğer ajanda sayfaları |
-| Admin | Yönetim paneli (`/Yonetim`) — giriş ekranındaki **Yönetici girişi** sekmesinden |
+| Admin | Yönetim paneli (`/Yonetim`: özet, kullanıcılar, iletişim mesajları, SSS) — giriş ekranındaki **Yönetici girişi** sekmesinden |
 
 Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata** sayfasına yönlendirilir.
 
@@ -170,12 +231,12 @@ Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata**
 | Tablo | İlişki |
 |---|---|
 | AspNetUsers (Kullanici) | 1–N: Notlar, Gorevler, Etkinlikler, Stickerlar, Aliskanliklar, SuKayitlari, Kitaplar |
-| Notlar, Gorevler, Etkinlikler | Bugün sayfasının not (–), yapılacak (• / ×) ve etkinlik (○) maddeleri; etkinliklerde tür (7 hazır tür ya da kullanıcının kendi türü), bitiş saati ve hatırlatıcı (kaç × dakika / saat / gün / hafta) |
+| Notlar, Gorevler, Etkinlikler | Bugün sayfasının not (–), yapılacak (• / ×) ve etkinlik (○) maddeleri; etkinliklerde tür (7 hazır tür ya da kullanıcının kendi türü), bitiş saati ve hatırlatıcı (kaç × dakika / saat / gün / hafta; gönderildi mi) |
 | Aliskanliklar | 1–N: AliskanlikKayitlari (aynı gün tek kayıt) |
 | SuKayitlari | Kullanıcı başına günde tek kayıt |
 | Kitaplar | Kitap ve filmler (tür, 0–5 puan, sırt rengi) |
 | Stickerlar | Bugün sayfasındaki stickerlar: görünüm (gün / hafta / ay) ve sayfanın tarihi, görsel yolu, konum (X yüzde, Y piksel) |
-| SikcaSorulanSorular, IletisimMesajlari | Yönetici panelinden yönetilir |
+| SikcaSorulanSorular, IletisimMesajlari | SSS sayfası ve Bize ulaşın formu; yönetim panelinden yönetilir (mesajlarda okundu bilgisi) |
 
 ## Klasör Yapısı
 
@@ -184,14 +245,15 @@ ProjeDokümanları/            Proje kuralları ve plan belgesi
 Kodlar/
 ├── tests/
 │   ├── postman/             Yapılacaklar API'sinin Postman koleksiyonu
-│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi, görsel yükleme güvenliği)
+│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi, görsel yükleme, tatiller, hatırlatıcı, anlık güncelleme, yönetim)
 └── src/DijitalAjanda.Web/
     ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, SuTakibi, Kitaplik, Stickerlar, Yonetim; Api/YapilacaklarController
+    ├── Hubs/                AjandaHub (SignalR)
     ├── Data/                DbContext, roller, seed işlemi, migration'lar
-    ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun, Aliskanliklar ve Kitaplik form/sayfa modelleri), Api (istek/yanıt modelleri)
-    ├── Services/            Bugün, madde, yapılacak, alışkanlık, su, kitap ve sticker servisleri, seri hesabı, görsel doğrulama ve deposu, e-posta, Türkçe Identity mesajları
-    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Kitaplik, Shared (layout, header, footer, hata)
-    ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js, kitaplik.css, stickerlar.css/js, uploads/ (yüklenen görseller) ve kütüphaneler
+    ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun, Aliskanliklar, Kitaplik, Destek ve Yonetim form/sayfa modelleri), Api (istek/yanıt modelleri, Nager.Date tatili)
+    ├── Services/            Bugün, madde, yapılacak, alışkanlık, su, kitap, sticker, tatil (Nager.Date), destek ve yönetim servisleri, anlık bildirim ve hatırlatıcı (arka plan) servisleri, seri hesabı, görsel doğrulama ve deposu, e-posta, Türkçe Identity mesajları
+    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Kitaplik, Sss, BizeUlasin, Yonetim, Shared (layout, header, footer, hata)
+    ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js, kitaplik.css, stickerlar.css/js, destek.css/js, yonetim.css/js, canli.css/js (SignalR), uploads/ (yüklenen görseller) ve kütüphaneler
     └── Program.cs
 ```
 
@@ -205,8 +267,8 @@ Kodlar/
 | 4 | Muhammet Şahin | Yapılacaklar Web API + Swagger, Bugün sayfasının API'ye bağlanması, etkinlik türü / bitiş saati / hatırlatıcı, model doğrulama, Postman testleri | ✅ |
 | 5 | Muhammet Şahin | Alışkanlık takibi (haftalık ızgara, haftalık hedef, seri ve en uzun seri), su takibi (bardak ekle / geri al, günlük hedef, son 7 gün grafiği, hedef serisi), seri hesabı birim testleri | ✅ |
 | 6 | Muhammet Şahin | Kitaplık (kitap/film ekleme, düzenleme, raftan kaldırma, puan, sırt rengi, raf görünümü), Bugün sayfasına (gün, hafta, ay) sticker yükleme ve sürükleme, dosya yükleme güvenliği ve testleri | ✅ |
-| 7 | Şahnur Çöğür | Nager.Date harici API, SSS / Bize ulaşın sayfaları | ⏳ |
-| 8 | Şahnur Çöğür | SignalR anlık güncelleme ve hatırlatıcılar, Admin paneli | ⏳ |
+| 7 | Şahnur Çöğür | Nager.Date harici API (dini bayramlar dahil resmi tatiller, önbellek, yedek liste), SSS sayfası (arama), Bize ulaşın formu (hız sınırı, bot tuzağı), testleri | ✅ |
+| 8 | Şahnur Çöğür | SignalR ile cihazlar arası anlık güncelleme, etkinlik hatırlatıcıları (arka plan servisi, masaüstü bildirimi), Admin paneli (özet, kullanıcı yönetimi, iletişim mesajları, SSS yönetimi), testleri | ✅ |
 | 9 | Şahnur Çöğür | Testler, Docker ile yayına alma, dokümantasyon | ⏳ |
 
 
