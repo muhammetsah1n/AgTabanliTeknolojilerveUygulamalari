@@ -11,6 +11,8 @@ bullet journal yöntemiyle tasarlanmış ağ tabanlı bir ajanda uygulaması.
 
 <sub>Ankara Üniversitesi · BLM4581 Ağ Tabanlı Teknolojiler ve Uygulamaları · 2026–2027 Güz</sub>
 
+📖 [Kullanım Kılavuzu](ProjeDokümanları/KullanimKilavuzu.md)
+
 </div>
 
 ---
@@ -27,10 +29,11 @@ bullet journal yöntemiyle tasarlanmış ağ tabanlı bir ajanda uygulaması.
 
 - **ASP.NET Core MVC** (.NET 10)
 - **PostgreSQL** + **Entity Framework Core** (Npgsql, Code-First, migration)
-- **ASP.NET Core Identity** — giriş, kayıt, şifre sıfırlama, `Admin` / `Kullanici` rolleri
+- **ASP.NET Core Identity** — giriş, e-posta doğrulamalı kayıt, şifre sıfırlama ve değiştirme, `Admin` / `Kullanici` rolleri
+- **Gmail SMTP** (`System.Net.Mail`) — kayıt doğrulama ve şifre sıfırlama kodları
 - **ASP.NET Core Web API** + **Swagger** (Swashbuckle) — yapılacaklar için REST API
 - **Nager.Date** harici API'si — resmi tatiller (`HttpClient` + `IMemoryCache`)
-- **ASP.NET Core Rate Limiting** — Bize ulaşın formunda IP başına hız sınırı
+- **ASP.NET Core Rate Limiting** — Bize ulaşın formunda, kod gönderme ve kod denemelerinde IP başına hız sınırı
 - **ASP.NET Core SignalR** — cihazlar arası anlık güncelleme ve bildirimler (`@microsoft/signalr` istemcisi `wwwroot/lib` altında); `BackgroundService` ile hatırlatıcılar
 - **Bootstrap 5.3**, Bootstrap Icons, Inter ve Caveat yazı tipleri (`wwwroot/lib` altında, internet gerektirmez)
 
@@ -63,18 +66,21 @@ dotnet user-secrets set "Admin:Sifre" "YONETICI_SIFRESI"
 ```
 
 <details>
-<summary>İsteğe bağlı: SMTP ayarları</summary>
+<summary>SMTP (Gmail) ayarları</summary>
 
 <br>
 
-Şifre sıfırlama kodları için kullanılır. Ayarlanmazsa 6 haneli kod uygulama konsoluna yazılır.
+Kayıt doğrulama ve şifre sıfırlama kodları için kullanılır. Gmail'de iki adımlı doğrulama açıkken
+*Google Hesabı → Güvenlik → Uygulama şifreleri* bölümünden 16 harfli bir uygulama şifresi oluşturun.
+Ayarlanmazsa e-posta gönderilmez, 6 haneli kod uygulama konsoluna yazılır (yalnızca geliştirme için).
 
 ```bash
 dotnet user-secrets set "Smtp:Host" "smtp.gmail.com"
 dotnet user-secrets set "Smtp:Kullanici" "hesabiniz@gmail.com"
 dotnet user-secrets set "Smtp:Sifre" "GMAIL_UYGULAMA_SIFRESI"
-dotnet user-secrets set "Smtp:Gonderen" "Dijital Ajanda <hesabiniz@gmail.com>"
 ```
+
+Gönderen adresi boş bırakılırsa e-postalar `Smtp:Kullanici` adresinden "Dijital Ajanda" adıyla gider.
 
 </details>
 
@@ -102,6 +108,23 @@ dotnet ef migrations add DegisiklikAdi --project Kodlar/src/DijitalAjanda.Web -o
 > `relation ... already exists` hatası alırsan eski veritabanını sil ve uygulamayı yeniden başlat:
 > `dotnet ef database drop --project Kodlar/src/DijitalAjanda.Web`
 
+### Docker ile yayına alma
+
+`Kodlar/Dockerfile` uygulamayı Release modunda derleyip yalnızca ASP.NET Core çalışma ortamı içeren bir imaj üretir
+(`docker build -t dijital-ajanda Kodlar`). Yayında ayarlar ortam değişkenleriyle verilir:
+
+| Değişken | Açıklama |
+|---|---|
+| `DATABASE_URL` | `postgres://kullanici:sifre@sunucu:5432/veritabani` (Render verir) ya da `ConnectionStrings__DefaultConnection` |
+| `Admin__Email`, `Admin__Sifre` | İlk açılışta oluşturulan yönetici hesabı |
+| `Smtp__Host`, `Smtp__Kullanici`, `Smtp__Sifre` | Gmail SMTP (doğrulama ve şifre sıfırlama kodları) |
+| `PORT` | Dinlenecek port (Render kendisi verir; varsayılan 8080) |
+
+- Uygulama açılırken bekleyen migration'lar otomatik uygulanır.
+- Oturum çerezlerini imzalayan Data Protection anahtarları veritabanında (`DataProtectionKeys`) tutulur; sunucu
+  yeniden başlasa da kullanıcıların oturumu kapanmaz.
+- HTTPS'i karşılayan vekil sunucunun `X-Forwarded-Proto` / `X-Forwarded-For` başlıkları okunur (güvenli çerezler ve IP başına hız sınırı).
+
 ## Yapılacaklar Web API'si
 
 Bugün sayfasındaki yapılacaklar (gün görünümünde ekleme, işaretleme, metne tıklayıp düzenleme, silme; hafta ve ay
@@ -121,7 +144,7 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
 
 - **Swagger:** geliştirme ortamında <http://localhost:5211/swagger>. Önce uygulamada giriş yapın, sonra Swagger'dan deneyin.
 - **Postman:** `Kodlar/tests/postman/DijitalAjanda-Yapilacaklar.postman_collection.json` koleksiyonunu içe aktarın,
-  `email` / `sifre` değişkenlerine kayıtlı bir kullanıcı yazın ve Runner ile çalıştırın (giriş, CRUD ve doğrulama testleri).
+  `email` / `sifre` değişkenlerine kayıtlı bir kullanıcı yazın ve Runner ile çalıştırın (oturumsuz erişim, giriş, CRUD ve doğrulama testleri).
 
 ## Alışkanlık ve Su Takibi
 
@@ -187,12 +210,24 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
   15 dakikadan fazla geciken hatırlatıcılar gönderilmez. Saat dilimi `Hatirlatici:SaatDilimi` ayarındadır (varsayılan Europe/Istanbul).
 - Bize ulaşın formundan yeni mesaj gelince açık olan yönetici sayfalarına bildirim gider ve okunmamış mesaj sayacı güncellenir.
 
+## Hesap: E-posta Doğrulaması ve Hesabım
+
+- **Kayıt:** Kayıt olunca e-posta adresine 6 haneli bir kod gönderilir; kod girilmeden giriş yapılamaz (`RequireConfirmedEmail`).
+  Kod yanlışsa ya da süresi dolduysa uyarı verilir, **Kodu tekrar gönder** ile yenisi istenir. Doğrulanmamış hesapla
+  giriş denenirse (şifre doğruysa) yeni kod gönderilip doğrulama sayfası açılır. Aynı e-postayla yeniden kayıt olunursa
+  doğrulanmamış eski kayıt silinir. Bu özellikten önce açılmış hesaplar migration ile doğrulanmış sayılır.
+- **Hız sınırı:** kod gönderen (kayıt, şifremi unuttum, tekrar gönder) ve kod denenen formlarda IP başına 10 dakikada 10 istek.
+- **Hesabım** (`/Hesabim`, üst menüde e-posta adresine tıklayınca): ad soyad değiştirme; mevcut şifreyle şifre değiştirme
+  (bu cihaz açık kalır, diğer cihazlardaki oturumlar 1 dakika içinde kapanır); şifre ve onay kutusuyla **hesabı silme**.
+  Silmeden önce silinecek kayıtların sayısı gösterilir; hesapla birlikte bütün kayıtlar (cascade) ve yüklenen sticker
+  görselleri silinir. Yönetici hesabı bu sayfadan silinemez.
+
 ## Yönetim Paneli
 
 `/Yonetim` yalnızca Admin rolüne açıktır (giriş ekranındaki **Yönetici girişi** sekmesi).
 
 - **Özet:** kullanıcı (aktif) sayısı, toplam görev, etkinlik, not ve alışkanlık sayıları, okunmamış mesaj sayısı.
-- **Kullanıcılar:** ad / e-posta araması, Tümü / Aktif / Pasif / Admin süzgeci, sayfalama (20'şer). Kullanıcıyı
+- **Kullanıcılar:** e-postasını henüz doğrulamamış hesaplar "E-posta doğrulanmadı" notuyla gösterilir; ad / e-posta araması, Tümü / Aktif / Pasif / Admin süzgeci, sayfalama (20'şer). Kullanıcıyı
   pasifleştirme / aktif etme ve Admin yetkisi verme / alma. Pasifleştirilen kullanıcının açık oturumları en geç 1 dakikada
   kapanır ve yeniden giriş yapamaz; rol değişikliği de 1 dakika içinde geçerli olur. Yönetici kendi hesabını
   pasifleştiremez, kendi Admin yetkisini alamaz.
@@ -208,7 +243,10 @@ Hatalı istekler Türkçe mesajlı `400` (alan bazında `errors`), oturum yoksa 
 dotnet test Kodlar/DijitalAjanda.sln
 ```
 
-`Kodlar/tests/DijitalAjanda.Tests` (xUnit, 160 test): güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi,
+`Kodlar/tests/DijitalAjanda.Tests` (xUnit, 206 test). Veritabanı kullanan servisler bellekte çalışan SQLite ile
+test edilir (PostgreSQL gerekmez): yapılacak ekleme / listeleme / güncelleme / silme, su bardağı ve günlük sınır,
+kitaplık rafları, alışkanlık işaretleme ve seri; her serviste **başka kullanıcının kaydına erişilemediği** ve
+hesap silinince kayıtların da silindiği doğrulanır. Diğer testler: e-posta doğrulama kodu ve Hesabım formlarının kuralları, Render'ın `postgres://` adresinin bağlantı dizesine çevrilmesi, güncel seri, en uzun seri, haftalık hedef sayımı, su hedef serisi,
 su takibindeki yüzde / litre hesapları; görsel yükleme güvenliği (dosya imzası, boyut sınırı, SVG'nin reddedilmesi,
 rastgele dosya adı, klasör dışındaki dosyaların silinememesi); stickerın hangi gün / hafta / ay sayfasına ait olduğu;
 Nager.Date yanıtının dönüştürülmesi, yıl geçişi, önbellek ve API hatasında yedek tatil listesi (sahte HTTP katmanıyla,
@@ -221,7 +259,7 @@ yönetim panelinin kuralları (kendini pasifleştirememe, arama deseni, sayfalam
 | Rol | Erişim |
 |---|---|
 | Ziyaretçi | Ana sayfa, kayıt, giriş, şifremi unuttum, gizlilik |
-| Kullanici | Bugün sayfası (kendi not, yapılacak ve etkinlikleri), Yapılacaklar API'si, Alışkanlıklar, Kitaplık ve diğer ajanda sayfaları |
+| Kullanici | Bugün sayfası (kendi not, yapılacak ve etkinlikleri), Yapılacaklar API'si, Alışkanlıklar, Kitaplık ve diğer ajanda sayfaları, Hesabım |
 | Admin | Yönetim paneli (`/Yonetim`: özet, kullanıcılar, iletişim mesajları, SSS) — giriş ekranındaki **Yönetici girişi** sekmesinden |
 
 Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata** sayfasına yönlendirilir.
@@ -241,18 +279,18 @@ Yetkisiz erişimler **Erişim engellendi**, olmayan sayfalar ve hatalar **Hata**
 ## Klasör Yapısı
 
 ```text
-ProjeDokümanları/            Proje kuralları ve plan belgesi
+ProjeDokümanları/            Proje kuralları, plan belgesi ve kullanım kılavuzu
 Kodlar/
 ├── tests/
 │   ├── postman/             Yapılacaklar API'sinin Postman koleksiyonu
-│   └── DijitalAjanda.Tests/ xUnit birim testleri (seri hesapları, su takibi, görsel yükleme, tatiller, hatırlatıcı, anlık güncelleme, yönetim)
+│   └── DijitalAjanda.Tests/ xUnit birim testleri (servisler SQLite ile, seri hesapları, görsel yükleme, tatiller, hatırlatıcı, anlık güncelleme, yönetim, hesap formları)
 └── src/DijitalAjanda.Web/
-    ├── Controllers/         Home, Hesap, Bugun, Tema, Aliskanliklar, SuTakibi, Kitaplik, Stickerlar, Yonetim; Api/YapilacaklarController
+    ├── Controllers/         Home, Hesap, Hesabim, Bugun, Tema, Aliskanliklar, SuTakibi, Kitaplik, Stickerlar, Sss, BizeUlasin, Yonetim; Api/YapilacaklarController
     ├── Hubs/                AjandaHub (SignalR)
     ├── Data/                DbContext, roller, seed işlemi, migration'lar
     ├── Models/              Entities (tablolar), ViewModels (Hesap, Bugun, Aliskanliklar, Kitaplik, Destek ve Yonetim form/sayfa modelleri), Api (istek/yanıt modelleri, Nager.Date tatili)
     ├── Services/            Bugün, madde, yapılacak, alışkanlık, su, kitap, sticker, tatil (Nager.Date), destek ve yönetim servisleri, anlık bildirim ve hatırlatıcı (arka plan) servisleri, seri hesabı, görsel doğrulama ve deposu, e-posta, Türkçe Identity mesajları
-    ├── Views/               Home, Hesap, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Kitaplik, Sss, BizeUlasin, Yonetim, Shared (layout, header, footer, hata)
+    ├── Views/               Home, Hesap, Hesabim, Bugun (gün/hafta/ay), Aliskanliklar, SuTakibi, Kitaplik, Sss, BizeUlasin, Yonetim, Shared (layout, header, footer, hata)
     ├── wwwroot/             site.css/js (tema), bugun.css/js, aliskanliklar.css/js, kitaplik.css, stickerlar.css/js, destek.css/js, yonetim.css/js, canli.css/js (SignalR), uploads/ (yüklenen görseller) ve kütüphaneler
     └── Program.cs
 ```
@@ -269,6 +307,6 @@ Kodlar/
 | 6 | Muhammet Şahin | Kitaplık (kitap/film ekleme, düzenleme, raftan kaldırma, puan, sırt rengi, raf görünümü), Bugün sayfasına (gün, hafta, ay) sticker yükleme ve sürükleme, dosya yükleme güvenliği ve testleri | ✅ |
 | 7 | Şahnur Çöğür | Nager.Date harici API (dini bayramlar dahil resmi tatiller, önbellek, yedek liste), SSS sayfası (arama), Bize ulaşın formu (hız sınırı, bot tuzağı), testleri | ✅ |
 | 8 | Şahnur Çöğür | SignalR ile cihazlar arası anlık güncelleme, etkinlik hatırlatıcıları (arka plan servisi, masaüstü bildirimi), Admin paneli (özet, kullanıcı yönetimi, iletişim mesajları, SSS yönetimi), testleri | ✅ |
-| 9 | Şahnur Çöğür | Testler, Docker ile yayına alma, dokümantasyon | ⏳ |
+| 9 | Şahnur Çöğür | E-posta doğrulamalı kayıt, Hesabım (profil, şifre, hesabı silme), servis testleri (SQLite) ve Postman eklemeleri, hata düzeltmeleri, kullanım kılavuzu; Docker ile yayına alma | ⏳ |
 
 

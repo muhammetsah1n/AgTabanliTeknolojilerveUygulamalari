@@ -32,6 +32,8 @@ public class KullaniciSatiri
     public DateTime? SonGirisTarihi { get; set; }
     public bool AktifMi { get; set; }
     public bool AdminMi { get; set; }
+    // Kayıt olup e-postasına gelen kodu henüz girmemiş hesaplar giriş yapamaz
+    public bool EpostaDogrulandiMi { get; set; }
 }
 
 public enum MesajFiltresi

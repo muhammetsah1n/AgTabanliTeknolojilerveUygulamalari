@@ -1,0 +1,54 @@
+/* ---------- Hesabım (profil, şifre değiştirme, hesabı silme) ---------- */
+/* Sayfa düzeni ve uyarılar aliskanliklar.css'teki ortak sınıfları (al-sayfa, al-uyari),
+   form alanları site.css'teki hesap formu sınıflarını (alan, girdi, form-onay) kullanır */
+
+.hb-sayfa .sayfa-baslik { font-size: 2.1rem; }
+.hb-alt { margin: 10px 0 24px; color: var(--yazi-soluk); font-size: .9rem; }
+
+.hb-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+.hb-kart {
+    background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 18px; padding: 24px 28px;
+}
+.hb-kart-ust { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+.hb-ikon {
+    width: 44px; height: 44px; border-radius: 12px; flex-shrink: 0;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--ana-zemin); color: var(--ana); font-size: 1.2rem;
+}
+.hb-kart-baslik { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--yazi); }
+.hb-kart-alt { margin: 2px 0 0; color: var(--yazi-soluk); font-size: .875rem; line-height: 1.45; }
+
+.hb-kart .btn { display: inline-flex; align-items: center; gap: 6px; }
+.hb-kart .girdi:disabled { background: var(--zemin); color: var(--yazi-soluk); cursor: not-allowed; }
+
+/* ---------- Hesabı sil ---------- */
+.hb-tehlikeli { grid-column: 1 / -1; border-color: color-mix(in srgb, var(--hata) 40%, var(--cizgi)); }
+.hb-tehlikeli .hb-ikon { background: color-mix(in srgb, var(--hata) 12%, transparent); color: var(--hata); }
+
+.hb-silinecekler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 18px; color: var(--yazi-soluk); font-size: .9rem; }
+.hb-silinecekler-baslik { margin-right: 4px; }
+.hb-cip {
+    padding: 3px 10px; border-radius: 999px; font-size: .8rem; font-weight: 600;
+    background: color-mix(in srgb, var(--hata) 10%, transparent); color: var(--yazi);
+}
+
+.hb-dar { max-width: 360px; }
+.hb-not { margin: 0; color: var(--yazi-soluk); }
+
+/* Yazı rengi btn-ana gibi zemin rengidir: açık temada koyu kırmızı üstünde açık, koyu temada açık kırmızı üstünde koyu */
+.btn.hb-sil-dugmesi { background: var(--hata); border: 1px solid var(--hata); color: var(--zemin); }
+.btn.hb-sil-dugmesi:hover, .btn.hb-sil-dugmesi:focus-visible {
+    background: color-mix(in srgb, var(--hata) 85%, var(--yazi)); border-color: color-mix(in srgb, var(--hata) 85%, var(--yazi)); color: var(--zemin);
+}
+
+/* ---------- Telefon ve tablet ---------- */
+@media (max-width: 991.98px) {
+    .hb-izgara { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 575.98px) {
+    .hb-kart { padding: 20px 18px; }
+    .hb-dar { max-width: none; }
+    .hb-kart .btn { width: 100%; justify-content: center; }
+}

@@ -64,7 +64,15 @@
                                 <td>@YonetimGorunumu.Tarih(k.KayitTarihi)</td>
                                 <td>@(k.SonGirisTarihi is DateTime son ? YonetimGorunumu.TarihSaat(son) : "Hiç giriş yapmadı")</td>
                                 <td><span class="yn-rol @(k.AdminMi ? "admin" : null)">@(k.AdminMi ? "Admin" : "Kullanıcı")</span></td>
-                                <td>@(k.AktifMi ? "Aktif" : "Pasif")</td>
+                                <td>
+                                    @(k.AktifMi ? "Aktif" : "Pasif")
+                                    @if (!k.EpostaDogrulandiMi)
+                                    {
+                                        <small class="yn-dogrulanmadi" title="Kayıt olmuş ama e-postasına gelen kodu henüz girmemiş; giriş yapamaz">
+                                            <i class="bi bi-envelope-exclamation" aria-hidden="true"></i> E-posta doğrulanmadı
+                                        </small>
+                                    }
+                                </td>
                                 <td class="yn-islemler">
                                     @* Yönetici kendi yetkisini alamaz ve kendini pasifleştiremez (sunucu da kontrol eder) *@
                                     @if (!(kendisi && k.AdminMi))
