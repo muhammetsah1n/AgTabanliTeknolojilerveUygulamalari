@@ -124,6 +124,17 @@
         setTimeout(kaldir, 15000);
     }
 
+    // ---------- Hatırlatıcıları açma / kapama (üst menüdeki zil) ----------
+    // Tarayıcı, verilmiş bildirim iznini sitenin geri almasına izin vermez; bu yüzden kullanıcının tercihi
+    // bu tarayıcıda ayrıca saklanır. Kapalıyken hatırlatıcı kartı ve masaüstü bildirimi gösterilmez.
+    const TERCIH_ANAHTARI = "hatirlaticiBildirimleri";
+    function hatirlaticilarAcik() {
+        try { return localStorage.getItem(TERCIH_ANAHTARI) !== "kapali"; } catch (e) { return true; }
+    }
+    function hatirlaticiTercihi(acik) {
+        try { localStorage.setItem(TERCIH_ANAHTARI, acik ? "acik" : "kapali"); } catch (e) { }
+    }
+
     function masaustuBildirimi(baslik, metin, adres) {
         if (!("Notification" in window) || Notification.permission !== "granted") return;
         // Sayfa önde ve görünürse sayfadaki kart yeter
@@ -135,6 +146,7 @@
     }
 
     baglanti.on("Hatirlatici", function (b) {
+        if (!hatirlaticilarAcik()) return;
         kartGoster("bi-alarm", b.baslik, b.zaman, b.adres);
         masaustuBildirimi("⏰ " + b.baslik, b.zaman, b.adres);
     });
@@ -149,32 +161,54 @@
         kartGoster("bi-envelope", "Yeni mesaj: " + m.adSoyad, m.konu, "/Yonetim/Mesajlar?filtre=Okunmamis");
     });
 
-    // ---------- Masaüstü bildirim izni (üst menüdeki zil) ----------
+    // ---------- Zil: hatırlatıcıları aç / kapat, masaüstü bildirim izni ----------
 
     const zil = document.getElementById("bildirimIzni");
     function zilGuncelle() {
         if (!zil) return;
+        const acik = hatirlaticilarAcik();
         const izin = Notification.permission;
-        const ikon = zil.querySelector("i");
-        ikon.className = "bi " + (izin === "granted" ? "bi-bell-fill" : izin === "denied" ? "bi-bell-slash" : "bi-bell");
-        const metin = izin === "granted"
-            ? "Hatırlatıcı bildirimleri açık"
-            : izin === "denied"
-                ? "Bildirimler engellendi; tarayıcının site ayarlarından izin verebilirsin"
-                : "Hatırlatıcı bildirimlerini aç";
+        let ikon, metin;
+        if (!acik) {
+            ikon = "bi-bell-slash";
+            metin = "Hatırlatıcı bildirimleri kapalı · açmak için tıkla";
+        } else if (izin === "granted") {
+            ikon = "bi-bell-fill";
+            metin = "Hatırlatıcı bildirimleri açık · kapatmak için tıkla";
+        } else if (izin === "denied") {
+            ikon = "bi-bell";
+            metin = "Hatırlatıcılar sayfada gösteriliyor; masaüstü bildirimleri tarayıcıda engelli · kapatmak için tıkla";
+        } else {
+            ikon = "bi-bell";
+            metin = "Masaüstü hatırlatıcı bildirimlerini aç";
+        }
+        zil.querySelector("i").className = "bi " + ikon;
         zil.title = metin;
         zil.setAttribute("aria-label", metin);
+        zil.setAttribute("aria-pressed", acik ? "true" : "false");
     }
     if (zil && "Notification" in window) {
         zil.hidden = false;
         zilGuncelle();
         zil.addEventListener("click", function () {
-            if (Notification.permission === "default") {
+            if (!hatirlaticilarAcik()) {
+                hatirlaticiTercihi(true);
+                if (Notification.permission === "default") {
+                    Notification.requestPermission().then(zilGuncelle);
+                }
+                zilGuncelle();
+                kartGoster("bi-bell-fill", "Hatırlatıcılar açıldı", "Etkinlik zamanı gelince haber vereceğim.");
+            } else if (Notification.permission === "default") {
+                // İlk tıklama: masaüstü bildirim izni istenir
                 Notification.requestPermission().then(zilGuncelle);
             } else {
-                kartGoster("bi-bell", "Bildirimler", zil.title);
+                hatirlaticiTercihi(false);
+                zilGuncelle();
+                kartGoster("bi-bell-slash", "Hatırlatıcılar kapatıldı", "Bu tarayıcıda hatırlatıcı bildirimi gösterilmeyecek. Açmak için zile tekrar tıkla.");
             }
         });
+        // Başka bir sekmede değiştirilirse zil de güncellenir
+        window.addEventListener("storage", function (e) { if (e.key === TERCIH_ANAHTARI) zilGuncelle(); });
     }
 
     // ---------- Bağlantı ----------

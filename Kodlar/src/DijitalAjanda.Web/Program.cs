@@ -4,21 +4,42 @@ using DijitalAjanda.Web.Hubs;
 using DijitalAjanda.Web.Models.Api;
 using DijitalAjanda.Web.Models.Entities;
 using DijitalAjanda.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Bağlantı dizesi depoda değil, user-secrets / ortam değişkeninde tutulur
-var baglanti = builder.Configuration.GetConnectionString("DefaultConnection");
-if (string.IsNullOrWhiteSpace(baglanti))
+// Yayında (Render) uygulamanın dinleyeceği port PORT ortam değişkeniyle verilir
+if (builder.Configuration["PORT"] is { Length: > 0 } port)
 {
-    throw new InvalidOperationException(
-        "ConnectionStrings:DefaultConnection ayarlanmadı. README.md'deki kurulum adımlarına bakın.");
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 
+// Bağlantı dizesi depoda değil, user-secrets / ortam değişkeninde tutulur (yayında DATABASE_URL)
+var baglanti = BaglantiDizesi.Bul(builder.Configuration)
+    ?? throw new InvalidOperationException(
+        "ConnectionStrings:DefaultConnection ya da DATABASE_URL ayarlanmadı. README.md'deki kurulum adımlarına bakın.");
+
 builder.Services.AddDbContext<AjandaDbContext>(options => options.UseNpgsql(baglanti));
+
+// Oturum çerezlerini ve form belirteçlerini imzalayan anahtarlar veritabanında tutulur. Diskte tutulsaydı
+// sunucu her yeniden başladığında (Render'da her yayında) bütün kullanıcıların oturumu kapanırdı.
+builder.Services.AddDataProtection()
+    .SetApplicationName("DijitalAjanda")
+    .PersistKeysToDbContext<AjandaDbContext>();
+
+// Render, HTTPS bağlantısını kendi vekil sunucusunda karşılayıp isteği uygulamaya HTTP ile iletir. Asıl protokol
+// ve ziyaretçinin IP adresi X-Forwarded-* başlıklarından okunur (güvenli çerezler, yönlendirmeler ve IP başına hız sınırı için).
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    // Vekil sunucunun adresi önceden bilinmez; yalnızca son vekilin eklediği değer kullanılır (ForwardLimit = 1)
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 builder.Services
     .AddIdentity<Kullanici, IdentityRole>(options =>
@@ -53,6 +74,9 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnRedirectToLogin = context => ApiYanitiVeyaYonlendir(context, StatusCodes.Status401Unauthorized);
     options.Events.OnRedirectToAccessDenied = context => ApiYanitiVeyaYonlendir(context, StatusCodes.Status403Forbidden);
 });
+
+// Form koruma (CSRF) çerezi, giriş çerezi gibi HTTPS üzerinden gelen isteklerde yalnızca HTTPS ile gönderilir
+builder.Services.AddAntiforgery(options => options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest);
 
 builder.Services.AddScoped<IEpostaGonderici, SmtpEpostaGonderici>();
 builder.Services.AddScoped<IBugunServisi, BugunServisi>();
@@ -122,6 +146,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 await VeriTohumlayici.CalistirAsync(app.Services);
 
