@@ -1,10 +1,11 @@
 using DijitalAjanda.Web.Models.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace DijitalAjanda.Web.Data;
 
-public class AjandaDbContext : IdentityDbContext<Kullanici>
+public class AjandaDbContext : IdentityDbContext<Kullanici>, IDataProtectionKeyContext
 {
     public AjandaDbContext(DbContextOptions<AjandaDbContext> options) : base(options)
     {
@@ -18,6 +19,9 @@ public class AjandaDbContext : IdentityDbContext<Kullanici>
     public DbSet<AliskanlikKaydi> AliskanlikKayitlari => Set<AliskanlikKaydi>();
     public DbSet<SuKaydi> SuKayitlari => Set<SuKaydi>();
     public DbSet<Kitap> Kitaplar => Set<Kitap>();
+
+    // Oturum çerezlerini imzalayan Data Protection anahtarları (Program.cs)
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
     public DbSet<SikcaSorulanSoru> SikcaSorulanSorular => Set<SikcaSorulanSoru>();
     public DbSet<IletisimMesaji> IletisimMesajlari => Set<IletisimMesaji>();
 

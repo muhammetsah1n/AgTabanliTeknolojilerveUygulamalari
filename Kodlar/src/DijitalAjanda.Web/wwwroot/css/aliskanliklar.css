@@ -157,7 +157,8 @@
     overflow: hidden; background: var(--yuzey);
 }
 .su-dolgu { position: absolute; left: 0; right: 0; bottom: 0; background: var(--su); transition: height .4s ease; }
-.su-yuzde { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 700; font-size: 22px; color: var(--ana); }
+/* "%" ile sayı yan yana durur (grid kullanılınca iki ayrı satıra bölünüyordu) */
+.su-yuzde { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px; color: var(--ana); }
 
 .su-damlalar { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .su-damlalar svg { fill: none; stroke: var(--yazi-soluk); }
