@@ -10,8 +10,15 @@
         <h2>Toplanan bilgiler</h2>
         <p>
             Dijital Ajanda, hesap oluştururken verdiğin ad soyad ve e-posta adresi ile uygulamaya
-            eklediğin not, yapılacak, etkinlik ve alışkanlık kayıtlarını saklar. Şifreler açık metin olarak
-            değil, tek yönlü şifrelenmiş (hash) olarak tutulur.
+            eklediğin not, yapılacak, etkinlik, alışkanlık, su takibi ve kitaplık kayıtlarını, yüklediğin sticker
+            görsellerini saklar. Şifreler açık metin olarak değil, tek yönlü şifrelenmiş (hash) olarak tutulur.
+        </p>
+
+        <h2>E-posta adresin</h2>
+        <p>
+            Kayıt olurken e-posta adresinin sana ait olduğunu doğrulamak için adresine 6 haneli bir kod gönderilir.
+            Aynı yöntem şifre sıfırlamada da kullanılır. Bu e-postalar Google'ın Gmail SMTP servisi üzerinden gönderilir;
+            Google'a yalnızca alıcı adresi ve e-postanın içeriği (kod) iletilir. Sana reklam ya da bülten gönderilmez.
         </p>
 
         <h2>Bilgilerin kullanımı</h2>
@@ -32,6 +39,22 @@
             Takvimdeki resmi tatiller <a href="https://date.nager.at" target="_blank" rel="noopener">Nager.Date</a>
             servisinden alınır. Bu servise yalnızca yıl ve ülke kodu (TR) gönderilir; hesabına ya da kayıtlarına ait
             hiçbir bilgi paylaşılmaz.
+        </p>
+
+        <h2>Çerezler ve tarayıcıda saklananlar</h2>
+        <p>
+            Oturumunu açık tutmak ve formları sahte isteklere karşı korumak için zorunlu çerezler kullanılır.
+            Tema tercihin (açık/koyu) ve hatırlatıcı bildirimlerini açıp kapatma tercihin tarayıcında saklanır.
+            Reklam ya da izleme çerezi kullanılmaz.
+        </p>
+
+        <h2>Hesabını silme hakkın</h2>
+        <p>
+            Ad soyadını ve şifreni <a asp-controller="Hesabim" asp-action="Index">Hesabım</a> sayfasından istediğin zaman
+            değiştirebilirsin. Aynı sayfadan hesabını silersen hesabın ve ona bağlı bütün kayıtların (notlar, yapılacaklar,
+            etkinlikler, alışkanlıklar, su ve kitap kayıtları, sticker görselleri) kalıcı olarak silinir; bu işlem geri alınamaz.
+            Bize ulaşın formundan gönderdiğin mesajlar hesabına bağlı olmadığı için silinmez; silinmesini istersen
+            formdan yazabilirsin.
         </p>
 
         <h2>Proje hakkında</h2>

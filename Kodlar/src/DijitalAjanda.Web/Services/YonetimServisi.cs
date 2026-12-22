@@ -68,6 +68,7 @@ public class YonetimServisi : IYonetimServisi
                 KayitTarihi = u.KayitTarihi,
                 SonGirisTarihi = u.SonGirisTarihi,
                 AktifMi = u.AktifMi,
+                EpostaDogrulandiMi = u.EmailConfirmed,
                 AdminMi = _db.UserRoles.Any(r => r.UserId == u.Id && r.RoleId == adminRolId)
             })
             .ToListAsync();

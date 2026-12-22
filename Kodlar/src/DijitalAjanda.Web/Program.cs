@@ -55,8 +55,12 @@ builder.Services
         options.Lockout.MaxFailedAccessAttempts = 5;
         options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
 
-        // Şifre sıfırlama için e-postaya 6 haneli kod üreten sağlayıcı
+        // Şifre sıfırlama ve e-posta doğrulama için e-postaya 6 haneli kod üreten sağlayıcı
         options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
+        options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+
+        // E-posta adresi doğrulanmayan hesap giriş yapamaz (var olmayan adreslerle hesap açılmasın)
+        options.SignIn.RequireConfirmedEmail = true;
     })
     .AddEntityFrameworkStores<AjandaDbContext>()
     .AddDefaultTokenProviders()
@@ -124,6 +128,13 @@ builder.Services.AddRateLimiter(options =>
             Window = TimeSpan.FromMinutes(10),
             QueueLimit = 0
         }));
+    // E-postaya kod gönderme ve kod deneme sınırları (spam ve kod tahmini için)
+    options.AddPolicy(HizSinirlari.KodGonderme, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
+    options.AddPolicy(HizSinirlari.KodDenemesi, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "bilinmiyor",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(10), QueueLimit = 0 }));
 });
 
 builder.Services.AddControllersWithViews(options => TurkceDogrulamaMesajlari(options.ModelBindingMessageProvider))

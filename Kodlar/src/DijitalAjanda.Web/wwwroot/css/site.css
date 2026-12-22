@@ -175,6 +175,10 @@ a:hover { color: var(--ana); }
 
 .ust-menu .btn { padding: 10px 16px; }
 .kullanici-eposta { color: var(--yazi-soluk); font-size: .875rem; }
+a.kullanici-eposta {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; border-radius: 10px; text-decoration: none;
+}
+a.kullanici-eposta:hover, a.kullanici-eposta[aria-current="page"] { color: var(--ana); }
 
 @media (max-width: 991.98px) {
     .ust-menu .navbar-nav { padding: 1rem 0 .5rem; }

@@ -10,7 +10,15 @@ public class SmtpAyarlari
     public bool Ssl { get; set; } = true;
     public string? Kullanici { get; set; }
     public string? Sifre { get; set; }
-    public string Gonderen { get; set; } = "Dijital Ajanda <no-reply@dijitalajanda.local>";
+    // Boşsa SMTP kullanıcısının adresi kullanılır (Gmail başka bir gönderen adresine izin vermez)
+    public string? Gonderen { get; set; }
+
+    public const string GorunenAd = "Dijital Ajanda";
+
+    public static MailAddress GonderenAdresi(SmtpAyarlari ayarlar) =>
+        string.IsNullOrWhiteSpace(ayarlar.Gonderen)
+            ? new MailAddress(ayarlar.Kullanici!, GorunenAd)
+            : new MailAddress(ayarlar.Gonderen);
 }
 
 public class SmtpEpostaGonderici : IEpostaGonderici
@@ -36,7 +44,7 @@ public class SmtpEpostaGonderici : IEpostaGonderici
 
         using var mesaj = new MailMessage
         {
-            From = new MailAddress(_ayarlar.Gonderen),
+            From = SmtpAyarlari.GonderenAdresi(_ayarlar),
             Subject = konu,
             Body = htmlIcerik,
             IsBodyHtml = true
@@ -46,6 +54,7 @@ public class SmtpEpostaGonderici : IEpostaGonderici
         using var istemci = new SmtpClient(_ayarlar.Host, _ayarlar.Port)
         {
             EnableSsl = _ayarlar.Ssl,
+            Timeout = 15_000,
             Credentials = new NetworkCredential(_ayarlar.Kullanici, _ayarlar.Sifre)
         };
         await istemci.SendMailAsync(mesaj);

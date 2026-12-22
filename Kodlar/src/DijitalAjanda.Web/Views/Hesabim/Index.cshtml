@@ -1,0 +1,174 @@
+@model HesabimSayfasi
+@{
+    ViewData["Title"] = "Hesabım";
+    var mesaj = TempData["HesabimMesaj"] as string;
+    var hata = TempData["HesabimHata"] as string;
+
+    static string UzunTarih(DateTime utc)
+    {
+        var t = utc.ToLocalTime();
+        return $"{t.Day} {TurkceTarih.Aylar[t.Month - 1]} {t.Year}";
+    }
+
+    var s = Model.Sayilar;
+    var kayitlar = new (int Sayi, string Ad)[]
+    {
+        (s.Not, "not"), (s.Gorev, "yapılacak"), (s.Etkinlik, "etkinlik"),
+        (s.Aliskanlik, "alışkanlık"), (s.Kitap, "kitap / film"), (s.Sticker, "sticker")
+    };
+}
+
+@section Stiller {
+    <link rel="stylesheet" href="~/css/aliskanliklar.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/hesabim.css" asp-append-version="true" />
+}
+
+<section class="container al-sayfa hb-sayfa">
+    <h1 class="sayfa-baslik mb-2">Hesabım</h1>
+    <span class="etiket"><i class="bi bi-person me-1"></i>@Model.Email</span>
+    <p class="hb-alt">
+        @UzunTarih(Model.KayitTarihi) tarihinde katıldın
+        @if (Model.SonGirisTarihi is DateTime son)
+        {
+            <span aria-hidden="true">·</span> <span>son giriş @UzunTarih(son)</span>
+        }
+    </p>
+
+    @if (mesaj is not null)
+    {
+        <div class="al-uyari" role="status"><i class="bi bi-check2-circle me-1"></i>@mesaj</div>
+    }
+    @if (hata is not null)
+    {
+        <div class="al-uyari hata" role="alert">@hata</div>
+    }
+
+    <div class="hb-izgara">
+        @* ---------- Profil ---------- *@
+        <div class="hb-kart">
+            <div class="hb-kart-ust">
+                <span class="hb-ikon"><i class="bi bi-person-vcard"></i></span>
+                <div>
+                    <h2 class="hb-kart-baslik">Profil</h2>
+                    <p class="hb-kart-alt">Bugün sayfasındaki karşılama mesajında bu ad görünür.</p>
+                </div>
+            </div>
+
+            <form asp-action="Profil" method="post" class="form-alanlar" novalidate>
+                <div class="alan">
+                    <label for="eposta">E-posta</label>
+                    <input id="eposta" class="girdi" value="@Model.Email" disabled />
+                    <small>E-posta adresi giriş için kullanıldığından değiştirilemez.</small>
+                </div>
+
+                <div class="alan">
+                    <label asp-for="Profil.AdSoyad"></label>
+                    <input asp-for="Profil.AdSoyad" class="girdi" autocomplete="name" maxlength="100" />
+                    <span asp-validation-for="Profil.AdSoyad" role="alert"></span>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-ana"><i class="bi bi-check2"></i>Kaydet</button>
+                </div>
+            </form>
+        </div>
+
+        @* ---------- Şifre ---------- *@
+        <div class="hb-kart">
+            <div class="hb-kart-ust">
+                <span class="hb-ikon"><i class="bi bi-key"></i></span>
+                <div>
+                    <h2 class="hb-kart-baslik">Şifre değiştir</h2>
+                    <p class="hb-kart-alt">Şifreni değiştirince diğer cihazlardaki oturumların kapanır.</p>
+                </div>
+            </div>
+
+            <form asp-action="Sifre" method="post" class="form-alanlar" novalidate>
+                <div class="alan">
+                    <label asp-for="Sifre.MevcutSifre"></label>
+                    <input asp-for="Sifre.MevcutSifre" class="girdi" autocomplete="current-password" />
+                    <span asp-validation-for="Sifre.MevcutSifre" role="alert"></span>
+                </div>
+
+                <div class="ikili">
+                    <div class="alan">
+                        <label asp-for="Sifre.YeniSifre"></label>
+                        <input asp-for="Sifre.YeniSifre" class="girdi" autocomplete="new-password" />
+                        <small>En az 6 karakter.</small>
+                        <span asp-validation-for="Sifre.YeniSifre" role="alert"></span>
+                    </div>
+
+                    <div class="alan">
+                        <label asp-for="Sifre.YeniSifreTekrar"></label>
+                        <input asp-for="Sifre.YeniSifreTekrar" class="girdi" autocomplete="new-password" />
+                        <span asp-validation-for="Sifre.YeniSifreTekrar" role="alert"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <button type="submit" class="btn btn-ana"><i class="bi bi-shield-lock"></i>Şifreyi değiştir</button>
+                </div>
+            </form>
+        </div>
+
+        @* ---------- Hesabı sil ---------- *@
+        <div class="hb-kart hb-tehlikeli">
+            <div class="hb-kart-ust">
+                <span class="hb-ikon"><i class="bi bi-trash3"></i></span>
+                <div>
+                    <h2 class="hb-kart-baslik">Hesabı sil</h2>
+                    <p class="hb-kart-alt">Hesabın ve bütün kayıtların kalıcı olarak silinir. Bu işlem geri alınamaz.</p>
+                </div>
+            </div>
+
+            @if (Model.AdminMi)
+            {
+                <p class="hb-not"><i class="bi bi-shield-lock me-1"></i>Yönetici hesabı buradan silinemez.</p>
+            }
+            else
+            {
+                <div class="hb-silinecekler">
+                    @if (s.Toplam == 0)
+                    {
+                        <span>Hesabında henüz kayıt yok.</span>
+                    }
+                    else
+                    {
+                        <span class="hb-silinecekler-baslik">Silinecek kayıtlar:</span>
+                        @foreach (var k in kayitlar.Where(k => k.Sayi > 0))
+                        {
+                            <span class="hb-cip">@k.Sayi @k.Ad</span>
+                        }
+                    }
+                </div>
+
+                <form asp-action="Sil" method="post" class="form-alanlar" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="form-uyari" role="alert"></div>
+
+                    <div class="alan hb-dar">
+                        <label asp-for="Silme.Sifre"></label>
+                        <input asp-for="Silme.Sifre" class="girdi" autocomplete="current-password" />
+                        <span asp-validation-for="Silme.Sifre" role="alert"></span>
+                    </div>
+
+                    <div class="alan">
+                        @* asp-for kullanılmadı: zorunlu onay kutusu için istemci doğrulaması yanlış çalışıyor, sunucu kontrol eder *@
+                        <label class="form-onay">
+                            <input type="checkbox" name="Silme.Onay" value="true" checked="@Model.Silme.Onay" />
+                            <span>Hesabımın ve bütün kayıtlarımın kalıcı olarak silineceğini anlıyorum.</span>
+                        </label>
+                        <span asp-validation-for="Silme.Onay" role="alert"></span>
+                    </div>
+
+                    <div>
+                        <button type="submit" class="btn hb-sil-dugmesi"><i class="bi bi-trash3"></i>Hesabımı kalıcı olarak sil</button>
+                    </div>
+                </form>
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

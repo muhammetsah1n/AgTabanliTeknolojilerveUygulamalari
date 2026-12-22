@@ -63,7 +63,11 @@
                     }
                     @if (girisYapti)
                     {
-                        <span class="kullanici-eposta">@User.Identity!.Name</span>
+                        @* E-posta adresi Hesabım sayfasını açar (ad, şifre, hesabı silme) *@
+                        <a class="kullanici-eposta" asp-controller="Hesabim" asp-action="Index" title="Hesabım"
+                           aria-current="@(aktifController == "Hesabim" ? "page" : null)">
+                            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>@User.Identity!.Name
+                        </a>
                         <form asp-controller="Hesap" asp-action="Cikis" method="post" class="m-0">
                             <button type="submit" class="btn btn-cizgili">Çıkış</button>
                         </form>
