@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Dijital Ajanda – Yapılacaklar API",
-    "description": "/api/yapilacaklar Web API'sinin uçtan uca ve doğrulama testleri.\n\nKullanım: Uygulamayı çalıştırın (http://localhost:5211), koleksiyon değişkenlerinden `email` ve `sifre` alanlarına kayıtlı bir kullanıcı yazın (yönetici hesabı için `girisTuru` = Yonetici), sonra koleksiyonu Runner ile sırayla çalıştırın. İlk istek giriş yapar; oturum çerezi Postman'in çerez kutusunda tutulur ve sonraki isteklerde otomatik gönderilir.",
+    "description": "/api/yapilacaklar Web API'sinin uçtan uca ve doğrulama testleri.\n\nKullanım: Uygulamayı çalıştırın (http://localhost:5211), koleksiyon değişkenlerinden `email` ve `sifre` alanlarına kayıtlı bir kullanıcı yazın (yönetici hesabı için `girisTuru` = Yonetici), sonra koleksiyonu Runner ile sırayla çalıştırın. \"Yetkisiz erişim\" klasörü oturum olmadan 401 döndüğünü doğrular; ardından gelen istek giriş yapar; oturum çerezi Postman'in çerez kutusunda tutulur ve sonraki isteklerde otomatik gönderilir.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -14,6 +14,72 @@
     { "key": "girisBelirteci", "value": "" }
   ],
   "item": [
+    {
+      "name": "Yetkisiz erişim",
+      "description": "Oturum çerezi gönderilmeden yapılan API isteklerinin 401 döndüğünü doğrular (bu istekler çerezleri kapalı gönderir).",
+      "item": [
+        {
+          "name": "Oturum yok → 401 (giriş sayfasına yönlendirilmez)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 döner, yönlendirme yapılmaz\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(pm.response.headers.get('Location')).to.be.undefined;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/yapilacaklar?tarih={{tarih}}"
+          }
+        },
+        {
+          "name": "Oturum yok, POST → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401 döner\", function () {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "disableCookies": true,
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"baslik\": \"İzinsiz\", \"tarih\": \"{{tarih}}\" }"
+            },
+            "url": "{{baseUrl}}/api/yapilacaklar"
+          }
+        }
+      ]
+    },
     {
       "name": "0 - Giriş yap (oturum çerezi alınır)",
       "event": [
@@ -288,6 +354,57 @@
             "});"
           ] } }],
           "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/yapilacaklar/2147483647" }
+        },
+        {
+          "name": "Bozuk JSON gövdesi → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 döner\", function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"baslik\": \"Kapanmayan"
+            },
+            "url": "{{baseUrl}}/api/yapilacaklar"
+          }
+        },
+        {
+          "name": "Geçersiz id biçimi → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404 döner\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/yapilacaklar/abc"
+          }
         }
       ]
     },
